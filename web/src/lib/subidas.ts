@@ -2,8 +2,11 @@ import fs from 'node:fs/promises';
 import path from 'node:path';
 import sharp from 'sharp';
 import { slugify } from './formato';
+import { UPLOADS_DIR } from './rutas';
 
-const DIR = path.join(process.cwd(), 'public', 'uploads');
+// Las subidas van al volumen persistente y se sirven desde /uploads/[...] ,
+// porque public/ solo sirve archivos que existían al momento de compilar.
+const DIR = UPLOADS_DIR;
 
 export type Subida = { url: string; thumb: string; ancho: number; alto: number };
 
@@ -50,10 +53,14 @@ export async function guardarVideo(file: File, prefijo = 'video'): Promise<{ url
   return { url: `/uploads/${base}.${ext}` };
 }
 
-/** Borra un archivo subido (solo dentro de /public/uploads). */
+/** Borra un archivo subido. Solo actúa sobre rutas /uploads/ y nunca sale de esa carpeta. */
 export async function borrarArchivo(url?: string | null) {
   if (!url || !url.startsWith('/uploads/')) return;
+  const nombre = url.slice('/uploads/'.length);
+  if (!nombre || nombre.includes('..')) return;
+  const destino = path.resolve(DIR, nombre);
+  if (!destino.startsWith(path.resolve(DIR) + path.sep)) return;
   try {
-    await fs.unlink(path.join(process.cwd(), 'public', url.replace(/^\//, '')));
+    await fs.unlink(destino);
   } catch {}
 }

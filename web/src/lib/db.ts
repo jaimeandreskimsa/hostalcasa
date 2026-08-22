@@ -1,9 +1,8 @@
 import Database from 'better-sqlite3';
 import path from 'node:path';
-import fs from 'node:fs';
+import { DATA_DIR, asegurarCarpetas } from './rutas';
 
-const DATA_DIR = path.join(process.cwd(), 'data');
-if (!fs.existsSync(DATA_DIR)) fs.mkdirSync(DATA_DIR, { recursive: true });
+asegurarCarpetas();
 
 declare global {
   // eslint-disable-next-line no-var

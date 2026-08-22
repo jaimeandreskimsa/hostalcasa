@@ -4,7 +4,9 @@ import fs from 'node:fs';
 import path from 'node:path';
 
 const raiz = process.cwd();
-const db = new Database(path.join(raiz, 'data', 'arrayan.db'));
+const DATA_DIR = process.env.DATA_DIR || path.join(raiz, 'data');
+fs.mkdirSync(DATA_DIR, { recursive: true });
+const db = new Database(path.join(DATA_DIR, 'arrayan.db'));
 db.pragma('journal_mode = WAL');
 
 // Reutiliza el esquema creado por la app

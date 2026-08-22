@@ -1,0 +1,10 @@
+# better-sqlite3 y sharp traen binarios precompilados para Linux;
+# python3 y las herramientas de compilación quedan por si toca compilar.
+[phases.setup]
+nixPkgs = ["nodejs_22", "python3", "gcc", "gnumake"]
+
+[phases.install]
+cmds = ["npm ci --include=dev"]
+
+[phases.build]
+cmds = ["npm run build"]

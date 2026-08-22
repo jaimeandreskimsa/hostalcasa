@@ -1,9 +1,39 @@
 import { cookies } from 'next/headers';
 import crypto from 'node:crypto';
+import fs from 'node:fs';
+import path from 'node:path';
 import { getDb } from './db';
+import { DATA_DIR, asegurarCarpetas } from './rutas';
 
 const COOKIE = 'arrayan_session';
-const SECRET = process.env.SESSION_SECRET || 'casa-arrayan-secreto-local-cambiar-en-produccion';
+
+/**
+ * Clave con la que se firman las sesiones del panel.
+ * Se toma de SESSION_SECRET; si no está, se genera una al azar y se guarda en
+ * el volumen de datos, para que las sesiones sigan valiendo tras un reinicio.
+ * Nunca hay un secreto escrito en el código.
+ */
+function obtenerSecreto(): string {
+  const delEntorno = process.env.SESSION_SECRET;
+  if (delEntorno && delEntorno.length >= 16) return delEntorno;
+
+  asegurarCarpetas();
+  const archivo = path.join(DATA_DIR, 'session.key');
+  try {
+    if (fs.existsSync(archivo)) {
+      const guardada = fs.readFileSync(archivo, 'utf8').trim();
+      if (guardada.length >= 16) return guardada;
+    }
+    const nueva = crypto.randomBytes(48).toString('base64url');
+    fs.writeFileSync(archivo, nueva, { mode: 0o600 });
+    return nueva;
+  } catch {
+    // Sistema de archivos de solo lectura: las sesiones duran hasta el reinicio
+    return crypto.randomBytes(48).toString('base64url');
+  }
+}
+
+const SECRET = obtenerSecreto();
 
 export type Sesion = { id: number; email: string; nombre: string; rol: string };
 
