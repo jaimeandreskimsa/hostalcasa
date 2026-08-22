@@ -103,6 +103,35 @@ que se solape con las fechas, o un bloqueo manual.
   *Contenido → Reseñas*. La sección solo aparece en la portada si hay al menos una.
 - El **teléfono, correo y coordenadas** salieron de tus fichas públicas; confírmalos en *Ajustes*.
 
+## Puesta en producción (Railway)
+
+El sitio está desplegado en Railway: <https://web-production-495e28.up.railway.app>
+
+Proyecto `hostal-casa-arrayan`, servicio `web`, con un **volumen de 5 GB montado en `/data`**.
+Ahí viven la base de datos y las fotos que se suben desde el panel, así que sobreviven
+a cada redespliegue (probado: una reserva creada antes de redesplegar seguía ahí después).
+
+Variables configuradas en el servicio:
+
+| Variable | Para qué |
+|---|---|
+| `DATA_DIR=/data` | Apunta la base de datos y las subidas al volumen |
+| `SESSION_SECRET` | Firma las sesiones del panel |
+| `ADMIN_PASS` / `ADMIN_EMAIL` | Usuario que crea el seed la primera vez |
+| `NODE_ENV=production` | |
+
+Para desplegar cambios:
+
+```bash
+cd web && railway up --service web
+```
+
+El arranque corre `node scripts/seed.mjs && npm start`. El seed es idempotente: crea el
+contenido si la base está vacía y no toca nada si ya existe.
+
+**Respaldo en producción**: todo lo que importa está en el volumen. Se puede bajar con
+`railway volume files` o abrir con `railway volume browse`.
+
 ## Detalles técnicos
 
 Next.js 15 (App Router) · React 19 · Tailwind CSS 4 · SQLite (better-sqlite3) · sharp.
