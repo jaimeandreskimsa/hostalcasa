@@ -1,0 +1,311 @@
+import { getDb } from './db';
+import { noches, rangoFechas, hoy } from './fechas';
+import { codigoReserva } from './formato';
+
+export type Habitacion = {
+  id: number;
+  numero: number;
+  nombre: string;
+  slug: string;
+  tipo: string;
+  descripcion: string;
+  descripcion_corta: string;
+  capacidad: number;
+  camas: string;
+  metros: number;
+  precio_base: number;
+  precio_persona_extra: number;
+  amenities: string;
+  orden: number;
+  activa: number;
+  destacada: number;
+};
+
+export type Imagen = { id: number; habitacion_id: number; url: string; thumb: string; alt: string; orden: number; portada: number };
+
+export type Reserva = {
+  id: number;
+  codigo: string;
+  habitacion_id: number | null;
+  nombre: string;
+  apellido: string;
+  email: string;
+  telefono: string;
+  documento: string;
+  pais: string;
+  checkin: string;
+  checkout: string;
+  noches: number;
+  adultos: number;
+  ninos: number;
+  total: number;
+  desglose: string;
+  estado: string;
+  pago_estado: string;
+  pago_metodo: string;
+  monto_pagado: number;
+  origen: string;
+  notas: string;
+  notas_internas: string;
+  creado_en: string;
+  actualizado_en: string;
+};
+
+export const ESTADOS_OCUPAN = ['pendiente', 'confirmada', 'checkin'];
+
+export function habitaciones(soloActivas = true): Habitacion[] {
+  return getDb()
+    .prepare(`SELECT * FROM habitaciones ${soloActivas ? 'WHERE activa = 1' : ''} ORDER BY orden, numero`)
+    .all() as Habitacion[];
+}
+
+export function habitacionPorSlug(slug: string): Habitacion | undefined {
+  return getDb().prepare('SELECT * FROM habitaciones WHERE slug = ?').get(slug) as Habitacion | undefined;
+}
+
+export function habitacion(id: number): Habitacion | undefined {
+  return getDb().prepare('SELECT * FROM habitaciones WHERE id = ?').get(id) as Habitacion | undefined;
+}
+
+export function imagenesDe(habitacionId: number): Imagen[] {
+  return getDb()
+    .prepare('SELECT * FROM habitacion_imagenes WHERE habitacion_id = ? ORDER BY portada DESC, orden, id')
+    .all(habitacionId) as Imagen[];
+}
+
+export function imagenesTodas(): Record<number, Imagen[]> {
+  const rows = getDb()
+    .prepare('SELECT * FROM habitacion_imagenes ORDER BY portada DESC, orden, id')
+    .all() as Imagen[];
+  const out: Record<number, Imagen[]> = {};
+  for (const r of rows) (out[r.habitacion_id] ||= []).push(r);
+  return out;
+}
+
+/* ------------------------- Tarifas ------------------------- */
+
+type Temporada = { id: number; nombre: string; desde: string; hasta: string; tipo_ajuste: string; valor: number; min_noches: number; color: string };
+
+export function precioNoche(hab: Habitacion, fecha: string): { precio: number; temporada?: string } {
+  const db = getDb();
+  const override = db
+    .prepare('SELECT precio FROM tarifas_dia WHERE habitacion_id = ? AND fecha = ?')
+    .get(hab.id, fecha) as { precio: number } | undefined;
+  if (override) return { precio: override.precio, temporada: 'Tarifa especial' };
+
+  const t = db
+    .prepare('SELECT * FROM temporadas WHERE activa = 1 AND desde <= ? AND hasta >= ? ORDER BY id DESC LIMIT 1')
+    .get(fecha, fecha) as Temporada | undefined;
+  if (!t) return { precio: hab.precio_base };
+  if (t.tipo_ajuste === 'fijo') return { precio: t.valor, temporada: t.nombre };
+  return { precio: Math.round(hab.precio_base * (1 + t.valor / 100)), temporada: t.nombre };
+}
+
+export type LineaTarifa = { fecha: string; precio: number; temporada?: string };
+
+export function cotizar(hab: Habitacion, checkin: string, checkout: string, huespedes = 1) {
+  const dias = rangoFechas(checkin, checkout);
+  const lineas: LineaTarifa[] = dias.map((f) => {
+    const { precio, temporada } = precioNoche(hab, f);
+    return { fecha: f, precio, temporada };
+  });
+  const extra = Math.max(0, huespedes - hab.capacidad) * hab.precio_persona_extra;
+  const subtotal = lineas.reduce((a, l) => a + l.precio, 0);
+  return { lineas, noches: dias.length, subtotal, extra, total: subtotal + extra };
+}
+
+/* ---------------------- Disponibilidad ---------------------- */
+
+export function ocupadasEntre(checkin: string, checkout: string, excluirReserva?: number): Set<number> {
+  const db = getDb();
+  const marcadores = ESTADOS_OCUPAN.map(() => '?').join(',');
+  const reservas = db
+    .prepare(
+      `SELECT DISTINCT habitacion_id FROM reservas
+       WHERE habitacion_id IS NOT NULL AND estado IN (${marcadores})
+         AND checkin < ? AND checkout > ? ${excluirReserva ? 'AND id <> ?' : ''}`
+    )
+    .all(...ESTADOS_OCUPAN, checkout, checkin, ...(excluirReserva ? [excluirReserva] : [])) as { habitacion_id: number }[];
+  const bloqueos = db
+    .prepare('SELECT DISTINCT habitacion_id FROM bloqueos WHERE desde < ? AND hasta > ?')
+    .all(checkout, checkin) as { habitacion_id: number }[];
+  return new Set([...reservas, ...bloqueos].map((r) => r.habitacion_id));
+}
+
+export function disponibles(checkin: string, checkout: string, huespedes = 1) {
+  const ocupadas = ocupadasEntre(checkin, checkout);
+  return habitaciones(true)
+    .filter((h) => !ocupadas.has(h.id) && h.capacidad >= huespedes)
+    .map((h) => ({ habitacion: h, cotizacion: cotizar(h, checkin, checkout, huespedes) }));
+}
+
+export function estaDisponible(habitacionId: number, checkin: string, checkout: string, excluirReserva?: number) {
+  return !ocupadasEntre(checkin, checkout, excluirReserva).has(habitacionId);
+}
+
+/* ------------------------- Reservas ------------------------- */
+
+export type NuevaReserva = {
+  habitacion_id: number;
+  nombre: string;
+  apellido?: string;
+  email?: string;
+  telefono?: string;
+  documento?: string;
+  pais?: string;
+  checkin: string;
+  checkout: string;
+  adultos: number;
+  ninos?: number;
+  notas?: string;
+  notas_internas?: string;
+  origen?: string;
+  estado?: string;
+  pago_estado?: string;
+  pago_metodo?: string;
+  monto_pagado?: number;
+  total?: number;
+};
+
+export function crearReserva(data: NuevaReserva): { ok: true; codigo: string; id: number } | { ok: false; error: string } {
+  const hab = habitacion(data.habitacion_id);
+  if (!hab) return { ok: false, error: 'La habitación no existe.' };
+  const n = noches(data.checkin, data.checkout);
+  if (n < 1) return { ok: false, error: 'El check-out debe ser posterior al check-in.' };
+  if (!estaDisponible(hab.id, data.checkin, data.checkout))
+    return { ok: false, error: 'Esa habitación ya no está disponible en las fechas elegidas.' };
+
+  const huespedes = (data.adultos || 1) + (data.ninos || 0);
+  const cot = cotizar(hab, data.checkin, data.checkout, huespedes);
+  const codigo = codigoReserva();
+  const info = getDb()
+    .prepare(
+      `INSERT INTO reservas (codigo, habitacion_id, nombre, apellido, email, telefono, documento, pais,
+        checkin, checkout, noches, adultos, ninos, total, desglose, estado, pago_estado, pago_metodo,
+        monto_pagado, origen, notas, notas_internas)
+       VALUES (@codigo,@habitacion_id,@nombre,@apellido,@email,@telefono,@documento,@pais,
+        @checkin,@checkout,@noches,@adultos,@ninos,@total,@desglose,@estado,@pago_estado,@pago_metodo,
+        @monto_pagado,@origen,@notas,@notas_internas)`
+    )
+    .run({
+      codigo,
+      habitacion_id: hab.id,
+      nombre: data.nombre,
+      apellido: data.apellido || '',
+      email: data.email || '',
+      telefono: data.telefono || '',
+      documento: data.documento || '',
+      pais: data.pais || 'Chile',
+      checkin: data.checkin,
+      checkout: data.checkout,
+      noches: n,
+      adultos: data.adultos || 1,
+      ninos: data.ninos || 0,
+      total: data.total ?? cot.total,
+      desglose: JSON.stringify(cot.lineas),
+      estado: data.estado || 'pendiente',
+      pago_estado: data.pago_estado || 'pendiente',
+      pago_metodo: data.pago_metodo || '',
+      monto_pagado: data.monto_pagado || 0,
+      origen: data.origen || 'web',
+      notas: data.notas || '',
+      notas_internas: data.notas_internas || '',
+    });
+  return { ok: true, codigo, id: Number(info.lastInsertRowid) };
+}
+
+export function reservaPorCodigo(codigo: string): (Reserva & { habitacion_nombre?: string }) | undefined {
+  return getDb()
+    .prepare(
+      `SELECT r.*, h.nombre AS habitacion_nombre, h.slug AS habitacion_slug
+       FROM reservas r LEFT JOIN habitaciones h ON h.id = r.habitacion_id
+       WHERE upper(r.codigo) = upper(?)`
+    )
+    .get(codigo) as (Reserva & { habitacion_nombre?: string }) | undefined;
+}
+
+/* ------------------------ Estadísticas ------------------------ */
+
+export function metricas() {
+  const db = getDb();
+  const h = hoy();
+  const totalHab = (db.prepare('SELECT COUNT(*) c FROM habitaciones WHERE activa = 1').get() as { c: number }).c || 1;
+  const ocupadasHoy = (
+    db
+      .prepare(
+        `SELECT COUNT(DISTINCT habitacion_id) c FROM reservas
+         WHERE estado IN ('confirmada','checkin') AND checkin <= ? AND checkout > ?`
+      )
+      .get(h, h) as { c: number }
+  ).c;
+  const llegadas = db
+    .prepare(
+      `SELECT r.*, h.nombre habitacion_nombre FROM reservas r LEFT JOIN habitaciones h ON h.id=r.habitacion_id
+       WHERE r.checkin = ? AND r.estado IN ('pendiente','confirmada') ORDER BY r.creado_en`
+    )
+    .all(h) as (Reserva & { habitacion_nombre: string })[];
+  const salidas = db
+    .prepare(
+      `SELECT r.*, h.nombre habitacion_nombre FROM reservas r LEFT JOIN habitaciones h ON h.id=r.habitacion_id
+       WHERE r.checkout = ? AND r.estado IN ('checkin','confirmada') ORDER BY r.creado_en`
+    )
+    .all(h) as (Reserva & { habitacion_nombre: string })[];
+  const pendientes = (db.prepare("SELECT COUNT(*) c FROM reservas WHERE estado = 'pendiente'").get() as { c: number }).c;
+  const mes = h.slice(0, 7);
+  const ingresosMes = (
+    db
+      .prepare(
+        `SELECT COALESCE(SUM(total),0) s FROM reservas
+         WHERE estado IN ('confirmada','checkin','checkout') AND substr(checkin,1,7) = ?`
+      )
+      .get(mes) as { s: number }
+  ).s;
+  const cobradoMes = (
+    db
+      .prepare(
+        `SELECT COALESCE(SUM(monto_pagado),0) s FROM reservas WHERE substr(checkin,1,7) = ?`
+      )
+      .get(mes) as { s: number }
+  ).s;
+  const mensajesNuevos = (db.prepare('SELECT COUNT(*) c FROM mensajes WHERE leido = 0').get() as { c: number }).c;
+  const proximas = db
+    .prepare(
+      `SELECT r.*, h.nombre habitacion_nombre FROM reservas r LEFT JOIN habitaciones h ON h.id=r.habitacion_id
+       WHERE r.checkin >= ? AND r.estado NOT IN ('cancelada','no_show') ORDER BY r.checkin LIMIT 8`
+    )
+    .all(h) as (Reserva & { habitacion_nombre: string })[];
+  return {
+    totalHab,
+    ocupadasHoy,
+    ocupacion: Math.round((ocupadasHoy / totalHab) * 100),
+    llegadas,
+    salidas,
+    pendientes,
+    ingresosMes,
+    cobradoMes,
+    mensajesNuevos,
+    proximas,
+  };
+}
+
+export function ocupacionPorDia(desde: string, dias: number) {
+  const db = getDb();
+  const total = (db.prepare('SELECT COUNT(*) c FROM habitaciones WHERE activa = 1').get() as { c: number }).c || 1;
+  const out: { fecha: string; ocupadas: number; pct: number }[] = [];
+  let f = desde;
+  for (let i = 0; i < dias; i++) {
+    const c = (
+      db
+        .prepare(
+          `SELECT COUNT(DISTINCT habitacion_id) c FROM reservas
+           WHERE estado IN ('pendiente','confirmada','checkin','checkout') AND checkin <= ? AND checkout > ?`
+        )
+        .get(f, f) as { c: number }
+    ).c;
+    out.push({ fecha: f, ocupadas: c, pct: Math.round((c / total) * 100) });
+    const d = new Date(f + 'T00:00:00');
+    d.setDate(d.getDate() + 1);
+    f = d.toISOString().slice(0, 10);
+  }
+  return out;
+}

@@ -1,0 +1,452 @@
+@import "tailwindcss";
+
+/* ============================================================
+   CASA ARRAYÁN — sistema de diseño
+   Paleta: maderas del sur, cobre, arena y el azul del mural
+   ============================================================ */
+
+@theme {
+  --color-espresso: #1c110c;
+  --color-corteza: #2f1b12;
+  --color-cafe: #4a2c1d;
+  --color-canela: #7a4f34;
+  --color-cobre: #b07d56;
+  --color-cobre-claro: #d3a37c;
+  --color-arena: #e2cdb4;
+  --color-crema: #f6efe6;
+  --color-nieve: #fdfaf6;
+  --color-musgo: #4c5f4a;
+  --color-lago: #2f4b5c;
+  --color-fuego: #c96a3f;
+  --color-mural: #2b6ea8;
+
+  --font-display: var(--fuente-display), Georgia, serif;
+  --font-sans: var(--fuente-sans), system-ui, sans-serif;
+  --font-script: var(--fuente-script), cursive;
+
+  --radius-xl2: 1.75rem;
+  --radius-xl3: 2.5rem;
+
+  --ease-suave: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-salto: cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+:root {
+  --nav-h: 80px;
+  --sombra-suave: 0 1px 2px rgb(28 17 12 / 0.04), 0 8px 24px -8px rgb(28 17 12 / 0.12);
+  --sombra-media: 0 2px 4px rgb(28 17 12 / 0.05), 0 18px 40px -14px rgb(28 17 12 / 0.22);
+  --sombra-alta: 0 30px 70px -25px rgb(28 17 12 / 0.42);
+  --borde: color-mix(in oklab, var(--color-cafe) 14%, transparent);
+  scroll-behavior: smooth;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root { scroll-behavior: auto; }
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+* { -webkit-tap-highlight-color: transparent; }
+
+body {
+  background: var(--color-nieve);
+  color: var(--color-espresso);
+  font-family: var(--font-sans);
+  font-synthesis-weight: none;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  overflow-x: hidden;
+}
+
+::selection { background: var(--color-cobre); color: #fff; }
+
+::-webkit-scrollbar { width: 11px; height: 11px; }
+::-webkit-scrollbar-track { background: var(--color-crema); }
+::-webkit-scrollbar-thumb {
+  background: linear-gradient(var(--color-canela), var(--color-cafe));
+  border-radius: 99px;
+  border: 3px solid var(--color-crema);
+}
+
+h1, h2, h3, h4 {
+  font-family: var(--font-display);
+  font-weight: 500;
+  letter-spacing: -0.025em;
+  line-height: 1.04;
+  text-wrap: balance;
+}
+p { text-wrap: pretty; }
+
+/* ---------------- Tipografía de apoyo ---------------- */
+
+.kicker {
+  font-size: 0.7rem;
+  font-weight: 600;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+}
+.kicker::before {
+  content: "";
+  width: 28px;
+  height: 1px;
+  background: currentColor;
+  opacity: 0.5;
+}
+
+.script { font-family: var(--font-script); font-weight: 400; }
+
+.texto-degradado {
+  background: linear-gradient(104deg, var(--color-cafe) 0%, var(--color-canela) 38%, var(--color-cobre) 72%, var(--color-cobre-claro) 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.texto-degradado-claro {
+  background: linear-gradient(104deg, #fff 0%, var(--color-arena) 55%, var(--color-cobre-claro) 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+/* ---------------- Fondos y texturas ---------------- */
+
+.grano::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0.4;
+  mix-blend-mode: overlay;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+.aurora {
+  position: absolute;
+  inset: -30%;
+  pointer-events: none;
+  filter: blur(70px);
+  opacity: 0.5;
+  background:
+    radial-gradient(38% 42% at 18% 28%, color-mix(in oklab, var(--color-cobre) 75%, transparent) 0%, transparent 62%),
+    radial-gradient(34% 38% at 82% 18%, color-mix(in oklab, var(--color-fuego) 55%, transparent) 0%, transparent 60%),
+    radial-gradient(46% 46% at 62% 84%, color-mix(in oklab, var(--color-canela) 65%, transparent) 0%, transparent 64%),
+    radial-gradient(30% 34% at 8% 78%, color-mix(in oklab, var(--color-lago) 42%, transparent) 0%, transparent 60%);
+  animation: derivar 24s var(--ease-suave) infinite alternate;
+}
+
+@keyframes derivar {
+  0%   { transform: translate3d(0,0,0) scale(1) rotate(0deg); }
+  50%  { transform: translate3d(3%, -4%, 0) scale(1.12) rotate(4deg); }
+  100% { transform: translate3d(-3%, 3%, 0) scale(1.05) rotate(-3deg); }
+}
+
+.malla-lena {
+  background-image:
+    repeating-linear-gradient(90deg, color-mix(in oklab, var(--color-cafe) 6%, transparent) 0 1px, transparent 1px 84px),
+    repeating-linear-gradient(0deg, color-mix(in oklab, var(--color-cafe) 5%, transparent) 0 1px, transparent 1px 84px);
+}
+
+.seccion-oscura {
+  background:
+    radial-gradient(120% 80% at 12% 0%, #3b2318 0%, transparent 55%),
+    radial-gradient(100% 90% at 92% 100%, #4a2c1d 0%, transparent 58%),
+    linear-gradient(168deg, var(--color-espresso), #241610 60%, var(--color-corteza));
+  color: var(--color-crema);
+}
+
+@layer components {
+/* ---------------- Botones ---------------- */
+
+.btn {
+  --btn-bg: var(--color-cafe);
+  --btn-fg: #fff;
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.6rem;
+  padding: 0.95rem 1.7rem;
+  border-radius: 999px;
+  font-size: 0.92rem;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  color: var(--btn-fg);
+  background: var(--btn-bg);
+  overflow: hidden;
+  isolation: isolate;
+  cursor: pointer;
+  transition: transform 0.45s var(--ease-suave), box-shadow 0.45s var(--ease-suave), color 0.3s;
+  box-shadow: 0 1px 0 rgb(255 255 255 / 0.14) inset, var(--sombra-suave);
+  white-space: nowrap;
+}
+.btn::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: linear-gradient(112deg, var(--color-canela), var(--color-cobre) 52%, var(--color-fuego));
+  opacity: 0;
+  transition: opacity 0.5s var(--ease-suave);
+}
+.btn::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: -140%;
+  width: 60%;
+  height: 100%;
+  z-index: -1;
+  background: linear-gradient(100deg, transparent, rgb(255 255 255 / 0.35), transparent);
+  transform: skewX(-18deg);
+  transition: left 0.75s var(--ease-suave);
+}
+.btn:hover { transform: translateY(-3px); box-shadow: var(--sombra-media); }
+.btn:hover::before { opacity: 1; }
+.btn:hover::after { left: 150%; }
+.btn:active { transform: translateY(-1px) scale(0.985); }
+
+.btn-cobre { --btn-bg: linear-gradient(112deg, var(--color-canela), var(--color-cobre)); }
+.btn-claro { --btn-bg: var(--color-nieve); --btn-fg: var(--color-espresso); }
+.btn-claro::before { background: linear-gradient(112deg, #fff, var(--color-arena)); }
+.btn-fantasma {
+  --btn-bg: transparent;
+  --btn-fg: currentColor;
+  box-shadow: inset 0 0 0 1px color-mix(in oklab, currentColor 30%, transparent);
+}
+.btn-fantasma::before { background: currentColor; opacity: 0; }
+.btn-fantasma:hover { --btn-fg: var(--color-espresso); }
+.btn-fantasma:hover::before { opacity: 0.92; }
+.btn-sm { padding: 0.6rem 1.15rem; font-size: 0.82rem; }
+.btn:disabled { opacity: 0.45; pointer-events: none; }
+
+/* ---------------- Tarjetas ---------------- */
+
+.tarjeta {
+  position: relative;
+  background: #fff;
+  border-radius: var(--radius-xl2);
+  box-shadow: var(--sombra-suave);
+  border: 1px solid var(--borde);
+  transition: transform 0.6s var(--ease-suave), box-shadow 0.6s var(--ease-suave);
+}
+.tarjeta:hover { transform: translateY(-6px); box-shadow: var(--sombra-media); }
+
+.vidrio {
+  background: color-mix(in oklab, #fff 72%, transparent);
+  backdrop-filter: blur(20px) saturate(1.5);
+  -webkit-backdrop-filter: blur(20px) saturate(1.5);
+  border: 1px solid color-mix(in oklab, #fff 55%, transparent);
+}
+.vidrio-oscuro {
+  background: color-mix(in oklab, var(--color-espresso) 52%, transparent);
+  backdrop-filter: blur(18px) saturate(1.4);
+  -webkit-backdrop-filter: blur(18px) saturate(1.4);
+  border: 1px solid color-mix(in oklab, #fff 16%, transparent);
+}
+
+/* Borde con degradado animado */
+.borde-vivo {
+  position: relative;
+  background: #fff;
+  border-radius: var(--radius-xl2);
+}
+.borde-vivo::before {
+  content: "";
+  position: absolute;
+  inset: -1.5px;
+  border-radius: inherit;
+  background: conic-gradient(from var(--angulo, 0deg), var(--color-cobre), var(--color-fuego), var(--color-canela), var(--color-arena), var(--color-cobre));
+  z-index: -1;
+  opacity: 0;
+  transition: opacity 0.5s;
+  animation: girar 6s linear infinite;
+}
+.borde-vivo:hover::before { opacity: 1; }
+
+@keyframes girar { to { --angulo: 360deg; } }
+
+/* ---------------- Reveal al hacer scroll ---------------- */
+
+[data-reveal] {
+  opacity: 0;
+  transform: translate3d(0, 26px, 0);
+  filter: blur(6px);
+  transition:
+    opacity 0.9s var(--ease-suave) var(--retraso, 0ms),
+    transform 1s var(--ease-suave) var(--retraso, 0ms),
+    filter 0.9s var(--ease-suave) var(--retraso, 0ms);
+  will-change: opacity, transform;
+}
+[data-reveal="izq"]  { transform: translate3d(-34px, 0, 0); }
+[data-reveal="der"]  { transform: translate3d(34px, 0, 0); }
+[data-reveal="zoom"] { transform: scale(1.06); }
+[data-reveal].visible {
+  opacity: 1;
+  transform: none;
+  filter: blur(0);
+}
+
+
+/* Sin JavaScript, todo el contenido queda visible igual */
+.no-js [data-reveal],
+.no-js .revelar-lineas span > i {
+  opacity: 1 !important;
+  transform: none !important;
+  filter: none !important;
+}
+
+/* Texto que aparece por líneas */
+.revelar-lineas span {
+  display: inline-block;
+  overflow: hidden;
+  vertical-align: bottom;
+}
+.revelar-lineas span > i {
+  display: inline-block;
+  font-style: inherit;
+  transform: translateY(105%);
+  transition: transform 1.05s var(--ease-suave) var(--retraso, 0ms);
+}
+.revelar-lineas.visible span > i { transform: translateY(0); }
+
+/* ---------------- Marquesina ---------------- */
+
+.marquesina {
+  display: flex;
+  width: max-content;
+  animation: correr 38s linear infinite;
+}
+.marquesina:hover { animation-play-state: paused; }
+@keyframes correr { to { transform: translateX(-50%); } }
+
+/* ---------------- Imágenes ---------------- */
+
+.img-zoom { overflow: hidden; }
+.img-zoom img {
+  transition: transform 1.2s var(--ease-suave), filter 0.8s;
+  will-change: transform;
+}
+.img-zoom:hover img { transform: scale(1.07); }
+
+.mascara-abajo {
+  -webkit-mask-image: linear-gradient(#000 55%, transparent);
+  mask-image: linear-gradient(#000 55%, transparent);
+}
+
+/* ---------------- Formularios ---------------- */
+
+.campo {
+  width: 100%;
+  padding: 0.85rem 1rem;
+  border-radius: 0.95rem;
+  border: 1px solid var(--borde);
+  background: #fff;
+  font-size: 0.95rem;
+  color: var(--color-espresso);
+  transition: border-color 0.3s, box-shadow 0.3s, background 0.3s;
+  font-family: inherit;
+}
+.campo:focus {
+  outline: none;
+  border-color: var(--color-cobre);
+  box-shadow: 0 0 0 4px color-mix(in oklab, var(--color-cobre) 18%, transparent);
+}
+.campo::placeholder { color: color-mix(in oklab, var(--color-cafe) 42%, transparent); }
+select.campo { appearance: none; background-image: linear-gradient(45deg, transparent 50%, var(--color-canela) 50%), linear-gradient(135deg, var(--color-canela) 50%, transparent 50%); background-position: calc(100% - 18px) 50%, calc(100% - 13px) 50%; background-size: 5px 5px, 5px 5px; background-repeat: no-repeat; padding-right: 2.4rem; }
+.etiqueta {
+  display: block;
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+  color: color-mix(in oklab, var(--color-cafe) 78%, transparent);
+  margin-bottom: 0.42rem;
+}
+
+/* ---------------- Pastillas de estado ---------------- */
+
+.pastilla {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.28rem 0.68rem;
+  border-radius: 999px;
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+  white-space: nowrap;
+}
+.pastilla::before { content: ""; width: 6px; height: 6px; border-radius: 99px; background: currentColor; }
+.pastilla-amber { background: #fdf1dc; color: #9a6412; }
+.pastilla-verde { background: #e4f0e4; color: #38663a; }
+.pastilla-azul  { background: #e2edf4; color: #2b566d; }
+.pastilla-gris  { background: #eeeae5; color: #6b5a4d; }
+.pastilla-rojo  { background: #fae5e0; color: #a2412a; }
+
+/* ---------------- Utilidades ---------------- */
+
+.contenedor { width: 100%; max-width: 1280px; margin-inline: auto; padding-inline: 1.5rem; }
+@media (min-width: 1024px) { .contenedor { padding-inline: 2.5rem; } }
+
+.linea-fina { height: 1px; background: linear-gradient(90deg, transparent, var(--borde) 15%, var(--borde) 85%, transparent); }
+
+.flotar { animation: flotar 7s ease-in-out infinite; }
+@keyframes flotar { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-14px); } }
+
+.pulso-suave { animation: pulso 3.2s ease-in-out infinite; }
+@keyframes pulso { 0%,100% { opacity: 1; } 50% { opacity: 0.45; } }
+
+.aparecer { animation: aparecer 1s var(--ease-suave) both; }
+@keyframes aparecer { from { opacity: 0; transform: translateY(18px); } to { opacity: 1; transform: none; } }
+
+.zoom-lento { animation: zoomLento 26s ease-out both; }
+@keyframes zoomLento { from { transform: scale(1.14); } to { transform: scale(1); } }
+
+
+/* Scrollbar oculto para carruseles */
+.sin-barra { scrollbar-width: none; -ms-overflow-style: none; }
+.sin-barra::-webkit-scrollbar { display: none; }
+
+/* Panel admin */
+.admin-fondo {
+  background:
+    radial-gradient(60% 50% at 100% 0%, color-mix(in oklab, var(--color-arena) 40%, transparent), transparent 70%),
+    var(--color-crema);
+  min-height: 100vh;
+}
+.tabla-admin { width: 100%; border-collapse: separate; border-spacing: 0; font-size: 0.875rem; }
+.tabla-admin th {
+  text-align: left;
+  font-size: 0.68rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: color-mix(in oklab, var(--color-cafe) 70%, transparent);
+  font-weight: 700;
+  padding: 0.75rem 1rem;
+  border-bottom: 1px solid var(--borde);
+  white-space: nowrap;
+}
+.tabla-admin td { padding: 0.85rem 1rem; border-bottom: 1px solid color-mix(in oklab, var(--color-cafe) 8%, transparent); vertical-align: middle; }
+.tabla-admin tbody tr { transition: background 0.25s; }
+.tabla-admin tbody tr:hover { background: color-mix(in oklab, var(--color-arena) 22%, transparent); }
+}
+
+@property --angulo {
+  syntax: "<angle>";
+  initial-value: 0deg;
+  inherits: false;
+}
+
+/* Transiciones entre páginas */
+@view-transition { navigation: auto; }
+::view-transition-old(root) { animation: salirVista 0.28s var(--ease-suave) both; }
+::view-transition-new(root) { animation: entrarVista 0.45s var(--ease-suave) both; }
+@keyframes salirVista { to { opacity: 0; } }
+@keyframes entrarVista { from { opacity: 0; transform: translateY(10px); } }

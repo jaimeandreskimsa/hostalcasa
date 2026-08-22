@@ -1,0 +1,10 @@
+node_modules
+.next
+data/*.db
+data/*.db-*
+public/uploads/*
+!public/uploads/.gitkeep
+.env.local
+
+# Artefacto de compilación
+tsconfig.tsbuildinfo

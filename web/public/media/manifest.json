@@ -1,0 +1,1134 @@
+{
+  "categorias": {
+    "exterior": {
+      "images": [
+        {
+          "src": "exterior-01.webp",
+          "thumb": "exterior-01-sm.webp",
+          "w": 1800,
+          "h": 1013,
+          "bytes": 228550,
+          "origen": "Imagenes Exteriores/DJI_0172.JPG"
+        },
+        {
+          "src": "exterior-02.webp",
+          "thumb": "exterior-02-sm.webp",
+          "w": 1800,
+          "h": 1013,
+          "bytes": 229832,
+          "origen": "Imagenes Exteriores/DJI_0173.JPG"
+        },
+        {
+          "src": "exterior-03.webp",
+          "thumb": "exterior-03-sm.webp",
+          "w": 1800,
+          "h": 1013,
+          "bytes": 312600,
+          "origen": "Imagenes Exteriores/DJI_0178.JPG"
+        },
+        {
+          "src": "exterior-04.webp",
+          "thumb": "exterior-04-sm.webp",
+          "w": 1800,
+          "h": 1013,
+          "bytes": 314758,
+          "origen": "Imagenes Exteriores/DJI_0179.JPG"
+        },
+        {
+          "src": "exterior-05.webp",
+          "thumb": "exterior-05-sm.webp",
+          "w": 1800,
+          "h": 1013,
+          "bytes": 314506,
+          "origen": "Imagenes Exteriores/DJI_0180.JPG"
+        },
+        {
+          "src": "exterior-06.webp",
+          "thumb": "exterior-06-sm.webp",
+          "w": 1800,
+          "h": 1013,
+          "bytes": 307382,
+          "origen": "Imagenes Exteriores/DJI_0181.JPG"
+        },
+        {
+          "src": "exterior-07.webp",
+          "thumb": "exterior-07-sm.webp",
+          "w": 1800,
+          "h": 1013,
+          "bytes": 294388,
+          "origen": "Imagenes Exteriores/DJI_0184.JPG"
+        },
+        {
+          "src": "exterior-08.webp",
+          "thumb": "exterior-08-sm.webp",
+          "w": 1800,
+          "h": 1013,
+          "bytes": 308974,
+          "origen": "Imagenes Exteriores/DJI_0185.JPG"
+        },
+        {
+          "src": "exterior-09.webp",
+          "thumb": "exterior-09-sm.webp",
+          "w": 1800,
+          "h": 1013,
+          "bytes": 288292,
+          "origen": "Imagenes Exteriores/DJI_0186.JPG"
+        },
+        {
+          "src": "exterior-10.webp",
+          "thumb": "exterior-10-sm.webp",
+          "w": 1800,
+          "h": 1013,
+          "bytes": 281892,
+          "origen": "Imagenes Exteriores/DJI_0187.JPG"
+        },
+        {
+          "src": "exterior-11.webp",
+          "thumb": "exterior-11-sm.webp",
+          "w": 1200,
+          "h": 1600,
+          "bytes": 137146,
+          "origen": "Imagenes Exteriores/WhatsApp Image 2026-07-29 at 14.09.45 (1).jpeg"
+        },
+        {
+          "src": "exterior-12.webp",
+          "thumb": "exterior-12-sm.webp",
+          "w": 1200,
+          "h": 1600,
+          "bytes": 219554,
+          "origen": "Imagenes Exteriores/WhatsApp Image 2026-07-29 at 14.09.50.jpeg"
+        },
+        {
+          "src": "exterior-13.webp",
+          "thumb": "exterior-13-sm.webp",
+          "w": 1200,
+          "h": 1600,
+          "bytes": 303084,
+          "origen": "Imagenes Exteriores/WhatsApp Image 2026-07-29 at 14.09.54.jpeg"
+        }
+      ],
+      "videos": [
+        {
+          "src": "exterior-video-01.mp4",
+          "poster": "exterior-video-01-poster.webp",
+          "w": 1280,
+          "h": 720,
+          "dur": 51.8,
+          "bytes": 5931667,
+          "origen": "Imagenes Exteriores/DJI_0167.MP4"
+        },
+        {
+          "src": "exterior-video-02.mp4",
+          "poster": "exterior-video-02-poster.webp",
+          "w": 1280,
+          "h": 720,
+          "dur": 41.5,
+          "bytes": 5363209,
+          "origen": "Imagenes Exteriores/DJI_0168.MP4"
+        },
+        {
+          "src": "exterior-video-03.mp4",
+          "poster": "exterior-video-03-poster.webp",
+          "w": 1280,
+          "h": 720,
+          "dur": 32.2,
+          "bytes": 2575510,
+          "origen": "Imagenes Exteriores/DJI_0169.MP4"
+        },
+        {
+          "src": "exterior-video-04.mp4",
+          "poster": "exterior-video-04-poster.webp",
+          "w": 1280,
+          "h": 720,
+          "dur": 21.7,
+          "bytes": 2346044,
+          "origen": "Imagenes Exteriores/DJI_0170.MP4"
+        },
+        {
+          "src": "exterior-video-05.mp4",
+          "poster": "exterior-video-05-poster.webp",
+          "w": 1280,
+          "h": 720,
+          "dur": 14.4,
+          "bytes": 1760486,
+          "origen": "Imagenes Exteriores/DJI_0171.MP4"
+        },
+        {
+          "src": "exterior-video-06.mp4",
+          "poster": "exterior-video-06-poster.webp",
+          "w": 1280,
+          "h": 720,
+          "dur": 44.4,
+          "bytes": 5897139,
+          "origen": "Imagenes Exteriores/DJI_0174.MP4"
+        },
+        {
+          "src": "exterior-video-07.mp4",
+          "poster": "exterior-video-07-poster.webp",
+          "w": 1280,
+          "h": 720,
+          "dur": 15.4,
+          "bytes": 2326616,
+          "origen": "Imagenes Exteriores/DJI_0175.MP4"
+        },
+        {
+          "src": "exterior-video-08.mp4",
+          "poster": "exterior-video-08-poster.webp",
+          "w": 1280,
+          "h": 720,
+          "dur": 42.8,
+          "bytes": 7916774,
+          "origen": "Imagenes Exteriores/DJI_0176.MP4"
+        },
+        {
+          "src": "exterior-video-09.mp4",
+          "poster": "exterior-video-09-poster.webp",
+          "w": 1280,
+          "h": 720,
+          "dur": 1.6,
+          "bytes": 248447,
+          "origen": "Imagenes Exteriores/DJI_0177.MP4"
+        },
+        {
+          "src": "exterior-video-10.mp4",
+          "poster": "exterior-video-10-poster.webp",
+          "w": 1280,
+          "h": 720,
+          "dur": 24.1,
+          "bytes": 4290020,
+          "origen": "Imagenes Exteriores/DJI_0182.MP4"
+        },
+        {
+          "src": "exterior-video-11.mp4",
+          "poster": "exterior-video-11-poster.webp",
+          "w": 1280,
+          "h": 720,
+          "dur": 20.2,
+          "bytes": 2971955,
+          "origen": "Imagenes Exteriores/DJI_0183.MP4"
+        }
+      ]
+    },
+    "comunes": {
+      "images": [
+        {
+          "src": "comunes-01.webp",
+          "thumb": "comunes-01-sm.webp",
+          "w": 1350,
+          "h": 1800,
+          "bytes": 92836,
+          "origen": "Espacios comunes/20240103_192311.jpg"
+        },
+        {
+          "src": "comunes-02.webp",
+          "thumb": "comunes-02-sm.webp",
+          "w": 1800,
+          "h": 1350,
+          "bytes": 93140,
+          "origen": "Espacios comunes/WhatsApp Image 2025-03-02 at 19.25.35.jpeg"
+        },
+        {
+          "src": "comunes-03.webp",
+          "thumb": "comunes-03-sm.webp",
+          "w": 1800,
+          "h": 1350,
+          "bytes": 95652,
+          "origen": "Espacios comunes/WhatsApp Image 2025-03-02 at 19.25.36 (1).jpeg"
+        },
+        {
+          "src": "comunes-04.webp",
+          "thumb": "comunes-04-sm.webp",
+          "w": 1800,
+          "h": 1350,
+          "bytes": 87076,
+          "origen": "Espacios comunes/WhatsApp Image 2025-03-02 at 19.25.36.jpeg"
+        },
+        {
+          "src": "comunes-05.webp",
+          "thumb": "comunes-05-sm.webp",
+          "w": 1800,
+          "h": 1350,
+          "bytes": 95652,
+          "origen": "Espacios comunes/WhatsApp Image 2025-03-10 at 16.10.38 (1).jpeg"
+        },
+        {
+          "src": "comunes-06.webp",
+          "thumb": "comunes-06-sm.webp",
+          "w": 1800,
+          "h": 1350,
+          "bytes": 91874,
+          "origen": "Espacios comunes/WhatsApp Image 2025-03-10 at 16.10.38.jpeg"
+        },
+        {
+          "src": "comunes-07.webp",
+          "thumb": "comunes-07-sm.webp",
+          "w": 720,
+          "h": 1560,
+          "bytes": 53212,
+          "origen": "Espacios comunes/WhatsApp Image 2026-07-06 at 23.55.05 (1).jpeg"
+        },
+        {
+          "src": "comunes-08.webp",
+          "thumb": "comunes-08-sm.webp",
+          "w": 1200,
+          "h": 1600,
+          "bytes": 130458,
+          "origen": "Espacios comunes/WhatsApp Image 2026-07-06 at 23.55.05.jpeg"
+        },
+        {
+          "src": "comunes-09.webp",
+          "thumb": "comunes-09-sm.webp",
+          "w": 720,
+          "h": 538,
+          "bytes": 53636,
+          "origen": "Espacios comunes/WhatsApp Image 2026-07-06 at 23.55.06 (3).jpeg"
+        },
+        {
+          "src": "comunes-10.webp",
+          "thumb": "comunes-10-sm.webp",
+          "w": 1288,
+          "h": 966,
+          "bytes": 62516,
+          "origen": "Espacios comunes/WhatsApp Image 2026-07-06 at 23.55.07.jpeg"
+        },
+        {
+          "src": "comunes-11.webp",
+          "thumb": "comunes-11-sm.webp",
+          "w": 1200,
+          "h": 1600,
+          "bytes": 143910,
+          "origen": "Espacios comunes/WhatsApp Image 2026-07-07 at 00.01.48.jpeg"
+        },
+        {
+          "src": "comunes-12.webp",
+          "thumb": "comunes-12-sm.webp",
+          "w": 1288,
+          "h": 966,
+          "bytes": 65288,
+          "origen": "Espacios comunes/WhatsApp Image 2026-07-29 at 14.08.59 (1).jpeg"
+        },
+        {
+          "src": "comunes-13.webp",
+          "thumb": "comunes-13-sm.webp",
+          "w": 1200,
+          "h": 1600,
+          "bytes": 73634,
+          "origen": "Espacios comunes/WhatsApp Image 2026-07-29 at 14.08.59.jpeg"
+        },
+        {
+          "src": "comunes-14.webp",
+          "thumb": "comunes-14-sm.webp",
+          "w": 900,
+          "h": 1600,
+          "bytes": 147972,
+          "origen": "Espacios comunes/WhatsApp Image 2026-07-29 at 14.09.38 (1).jpeg"
+        },
+        {
+          "src": "comunes-15.webp",
+          "thumb": "comunes-15-sm.webp",
+          "w": 1600,
+          "h": 1200,
+          "bytes": 73706,
+          "origen": "Espacios comunes/WhatsApp Image 2026-07-29 at 14.09.38.jpeg"
+        },
+        {
+          "src": "comunes-16.webp",
+          "thumb": "comunes-16-sm.webp",
+          "w": 1200,
+          "h": 1600,
+          "bytes": 115618,
+          "origen": "Espacios comunes/WhatsApp Image 2026-07-29 at 14.09.39 (1).jpeg"
+        },
+        {
+          "src": "comunes-17.webp",
+          "thumb": "comunes-17-sm.webp",
+          "w": 900,
+          "h": 1600,
+          "bytes": 148862,
+          "origen": "Espacios comunes/WhatsApp Image 2026-07-29 at 14.09.39.jpeg"
+        },
+        {
+          "src": "comunes-18.webp",
+          "thumb": "comunes-18-sm.webp",
+          "w": 1200,
+          "h": 1600,
+          "bytes": 117696,
+          "origen": "Espacios comunes/WhatsApp Image 2026-07-29 at 14.09.40 (1).jpeg"
+        },
+        {
+          "src": "comunes-19.webp",
+          "thumb": "comunes-19-sm.webp",
+          "w": 1200,
+          "h": 1600,
+          "bytes": 106792,
+          "origen": "Espacios comunes/WhatsApp Image 2026-07-29 at 14.09.40.jpeg"
+        },
+        {
+          "src": "comunes-20.webp",
+          "thumb": "comunes-20-sm.webp",
+          "w": 1200,
+          "h": 1600,
+          "bytes": 125174,
+          "origen": "Espacios comunes/WhatsApp Image 2026-07-29 at 14.09.41.jpeg"
+        },
+        {
+          "src": "comunes-21.webp",
+          "thumb": "comunes-21-sm.webp",
+          "w": 1200,
+          "h": 1600,
+          "bytes": 87678,
+          "origen": "Espacios comunes/WhatsApp Image 2026-07-29 at 14.09.43.jpeg"
+        },
+        {
+          "src": "comunes-22.webp",
+          "thumb": "comunes-22-sm.webp",
+          "w": 1200,
+          "h": 1600,
+          "bytes": 69662,
+          "origen": "Espacios comunes/WhatsApp Image 2026-07-29 at 14.09.46.jpeg"
+        },
+        {
+          "src": "comunes-23.webp",
+          "thumb": "comunes-23-sm.webp",
+          "w": 1200,
+          "h": 1600,
+          "bytes": 67762,
+          "origen": "Espacios comunes/WhatsApp Image 2026-07-29 at 14.09.47 (1).jpeg"
+        },
+        {
+          "src": "comunes-24.webp",
+          "thumb": "comunes-24-sm.webp",
+          "w": 1200,
+          "h": 1600,
+          "bytes": 237172,
+          "origen": "Espacios comunes/WhatsApp Image 2026-07-29 at 14.09.47 (2).jpeg"
+        },
+        {
+          "src": "comunes-25.webp",
+          "thumb": "comunes-25-sm.webp",
+          "w": 1200,
+          "h": 1600,
+          "bytes": 181158,
+          "origen": "Espacios comunes/WhatsApp Image 2026-07-29 at 14.09.47.jpeg"
+        },
+        {
+          "src": "comunes-26.webp",
+          "thumb": "comunes-26-sm.webp",
+          "w": 1200,
+          "h": 1600,
+          "bytes": 211506,
+          "origen": "Espacios comunes/WhatsApp Image 2026-07-29 at 14.09.48 (1).jpeg"
+        },
+        {
+          "src": "comunes-27.webp",
+          "thumb": "comunes-27-sm.webp",
+          "w": 1200,
+          "h": 1600,
+          "bytes": 107442,
+          "origen": "Espacios comunes/WhatsApp Image 2026-07-29 at 14.09.48.jpeg"
+        },
+        {
+          "src": "comunes-28.webp",
+          "thumb": "comunes-28-sm.webp",
+          "w": 1200,
+          "h": 1600,
+          "bytes": 109144,
+          "origen": "Espacios comunes/WhatsApp Image 2026-07-29 at 14.09.50 (1).jpeg"
+        },
+        {
+          "src": "comunes-29.webp",
+          "thumb": "comunes-29-sm.webp",
+          "w": 1200,
+          "h": 1600,
+          "bytes": 125814,
+          "origen": "Espacios comunes/WhatsApp Image 2026-07-29 at 14.09.51 (1).jpeg"
+        },
+        {
+          "src": "comunes-30.webp",
+          "thumb": "comunes-30-sm.webp",
+          "w": 1200,
+          "h": 1600,
+          "bytes": 126452,
+          "origen": "Espacios comunes/WhatsApp Image 2026-07-29 at 14.09.51 (2).jpeg"
+        },
+        {
+          "src": "comunes-31.webp",
+          "thumb": "comunes-31-sm.webp",
+          "w": 1200,
+          "h": 1600,
+          "bytes": 123708,
+          "origen": "Espacios comunes/WhatsApp Image 2026-07-29 at 14.09.51 (3).jpeg"
+        },
+        {
+          "src": "comunes-32.webp",
+          "thumb": "comunes-32-sm.webp",
+          "w": 1200,
+          "h": 1600,
+          "bytes": 124850,
+          "origen": "Espacios comunes/WhatsApp Image 2026-07-29 at 14.09.51.jpeg"
+        },
+        {
+          "src": "comunes-33.webp",
+          "thumb": "comunes-33-sm.webp",
+          "w": 1200,
+          "h": 1600,
+          "bytes": 130458,
+          "origen": "Espacios comunes/WhatsApp Image 2026-07-29 at 14.09.52 (1).jpeg"
+        },
+        {
+          "src": "comunes-34.webp",
+          "thumb": "comunes-34-sm.webp",
+          "w": 1200,
+          "h": 1600,
+          "bytes": 206964,
+          "origen": "Espacios comunes/WhatsApp Image 2026-07-29 at 14.09.52 (2).jpeg"
+        },
+        {
+          "src": "comunes-35.webp",
+          "thumb": "comunes-35-sm.webp",
+          "w": 1288,
+          "h": 966,
+          "bytes": 62516,
+          "origen": "Espacios comunes/WhatsApp Image 2026-07-29 at 14.09.53 (1).jpeg"
+        },
+        {
+          "src": "comunes-36.webp",
+          "thumb": "comunes-36-sm.webp",
+          "w": 1600,
+          "h": 1200,
+          "bytes": 78056,
+          "origen": "Espacios comunes/WhatsApp Image 2026-07-29 at 14.09.53 (2).jpeg"
+        },
+        {
+          "src": "comunes-37.webp",
+          "thumb": "comunes-37-sm.webp",
+          "w": 1200,
+          "h": 1600,
+          "bytes": 188394,
+          "origen": "Espacios comunes/WhatsApp Image 2026-07-29 at 14.09.53.jpeg"
+        },
+        {
+          "src": "comunes-38.webp",
+          "thumb": "comunes-38-sm.webp",
+          "w": 900,
+          "h": 1600,
+          "bytes": 148862,
+          "origen": "Espacios comunes/HD/WhatsApp Image 2026-07-29 at 16.34.36.jpeg"
+        },
+        {
+          "src": "comunes-39.webp",
+          "thumb": "comunes-39-sm.webp",
+          "w": 900,
+          "h": 1600,
+          "bytes": 147972,
+          "origen": "Espacios comunes/HD/WhatsApp Image 2026-07-29 at 16.34.37.jpeg"
+        },
+        {
+          "src": "comunes-40.webp",
+          "thumb": "comunes-40-sm.webp",
+          "w": 1600,
+          "h": 1200,
+          "bytes": 78056,
+          "origen": "Espacios comunes/HD/WhatsApp Image 2026-07-29 at 16.34.38.jpeg"
+        },
+        {
+          "src": "comunes-41.webp",
+          "thumb": "comunes-41-sm.webp",
+          "w": 1288,
+          "h": 966,
+          "bytes": 65288,
+          "origen": "Espacios comunes/HD/WhatsApp Image 2026-07-29 at 16.35.17.jpeg"
+        },
+        {
+          "src": "comunes-42.webp",
+          "thumb": "comunes-42-sm.webp",
+          "w": 1288,
+          "h": 966,
+          "bytes": 62516,
+          "origen": "Espacios comunes/HD/WhatsApp Image 2026-07-29 at 16.35.24.jpeg"
+        },
+        {
+          "src": "comunes-43.webp",
+          "thumb": "comunes-43-sm.webp",
+          "w": 1600,
+          "h": 1200,
+          "bytes": 73706,
+          "origen": "Espacios comunes/HD/WhatsApp Image 2026-07-29 at 16.35.27.jpeg"
+        }
+      ],
+      "videos": [
+        {
+          "src": "comunes-video-01.mp4",
+          "poster": "comunes-video-01-poster.webp",
+          "w": 720,
+          "h": 1280,
+          "dur": 11.2,
+          "bytes": 966387,
+          "origen": "Espacios comunes/WhatsApp Video 2025-03-02 at 19.25.35.mp4"
+        },
+        {
+          "src": "comunes-video-02.mp4",
+          "poster": "comunes-video-02-poster.webp",
+          "w": 720,
+          "h": 1280,
+          "dur": 11.5,
+          "bytes": 1315310,
+          "origen": "Espacios comunes/WhatsApp Video 2025-03-02 at 19.25.47.mp4"
+        },
+        {
+          "src": "comunes-video-03.mp4",
+          "poster": "comunes-video-03-poster.webp",
+          "w": 720,
+          "h": 1280,
+          "dur": 21.5,
+          "bytes": 2137035,
+          "origen": "Espacios comunes/WhatsApp Video 2025-03-02 at 19.26.03 (1).mp4"
+        },
+        {
+          "src": "comunes-video-04.mp4",
+          "poster": "comunes-video-04-poster.webp",
+          "w": 720,
+          "h": 1280,
+          "dur": 21.5,
+          "bytes": 2137035,
+          "origen": "Espacios comunes/WhatsApp Video 2025-03-02 at 19.26.03.mp4"
+        },
+        {
+          "src": "comunes-video-05.mp4",
+          "poster": "comunes-video-05-poster.webp",
+          "w": 720,
+          "h": 1280,
+          "dur": 21.1,
+          "bytes": 2243042,
+          "origen": "Espacios comunes/WhatsApp Video 2025-03-02 at 19.26.22.mp4"
+        },
+        {
+          "src": "comunes-video-06.mp4",
+          "poster": "comunes-video-06-poster.webp",
+          "w": 720,
+          "h": 1280,
+          "dur": 21.1,
+          "bytes": 2243042,
+          "origen": "Espacios comunes/WhatsApp Video 2025-03-10 at 16.10.34.mp4"
+        },
+        {
+          "src": "comunes-video-07.mp4",
+          "poster": "comunes-video-07-poster.webp",
+          "w": 720,
+          "h": 1280,
+          "dur": 11.5,
+          "bytes": 1315310,
+          "origen": "Espacios comunes/WhatsApp Video 2025-03-10 at 16.10.38 (1).mp4"
+        },
+        {
+          "src": "comunes-video-08.mp4",
+          "poster": "comunes-video-08-poster.webp",
+          "w": 720,
+          "h": 1280,
+          "dur": 21.5,
+          "bytes": 2137035,
+          "origen": "Espacios comunes/WhatsApp Video 2025-03-10 at 16.10.38.mp4"
+        },
+        {
+          "src": "comunes-video-09.mp4",
+          "poster": "comunes-video-09-poster.webp",
+          "w": 720,
+          "h": 1280,
+          "dur": 11.2,
+          "bytes": 966387,
+          "origen": "Espacios comunes/WhatsApp Video 2025-03-10 at 16.10.39.mp4"
+        },
+        {
+          "src": "comunes-video-10.mp4",
+          "poster": "comunes-video-10-poster.webp",
+          "w": 478,
+          "h": 850,
+          "dur": 11.5,
+          "bytes": 668876,
+          "origen": "Espacios comunes/WhatsApp Video 2026-07-29 at 14.09.54.mp4"
+        },
+        {
+          "src": "comunes-video-11.mp4",
+          "poster": "comunes-video-11-poster.webp",
+          "w": 478,
+          "h": 850,
+          "dur": 11.5,
+          "bytes": 668876,
+          "origen": "Espacios comunes/HD/WhatsApp Video 2026-07-29 at 16.35.28.mp4"
+        },
+        {
+          "src": "comunes-video-12.mp4",
+          "poster": "comunes-video-12-poster.webp",
+          "w": 478,
+          "h": 850,
+          "dur": 11.2,
+          "bytes": 530503,
+          "origen": "Espacios comunes/HD/WhatsApp Video 2026-07-29 at 16.37.00.mp4"
+        },
+        {
+          "src": "comunes-video-13.mp4",
+          "poster": "comunes-video-13-poster.webp",
+          "w": 478,
+          "h": 850,
+          "dur": 21.5,
+          "bytes": 1128690,
+          "origen": "Espacios comunes/HD/WhatsApp Video 2026-07-29 at 16.37.04.mp4"
+        }
+      ]
+    },
+    "desayuno": {
+      "images": [
+        {
+          "src": "desayuno-01.webp",
+          "thumb": "desayuno-01-sm.webp",
+          "w": 1200,
+          "h": 1600,
+          "bytes": 180286,
+          "origen": "Desayuno Buffet/WhatsApp Image 2026-07-07 at 00.01.47 (1).jpeg"
+        },
+        {
+          "src": "desayuno-02.webp",
+          "thumb": "desayuno-02-sm.webp",
+          "w": 1200,
+          "h": 1600,
+          "bytes": 137220,
+          "origen": "Desayuno Buffet/WhatsApp Image 2026-07-07 at 00.01.47 (2).jpeg"
+        },
+        {
+          "src": "desayuno-03.webp",
+          "thumb": "desayuno-03-sm.webp",
+          "w": 1200,
+          "h": 1600,
+          "bytes": 183908,
+          "origen": "Desayuno Buffet/WhatsApp Image 2026-07-07 at 00.01.47.jpeg"
+        },
+        {
+          "src": "desayuno-04.webp",
+          "thumb": "desayuno-04-sm.webp",
+          "w": 1200,
+          "h": 1600,
+          "bytes": 113464,
+          "origen": "Desayuno Buffet/WhatsApp Image 2026-07-07 at 00.01.48 (1).jpeg"
+        },
+        {
+          "src": "desayuno-05.webp",
+          "thumb": "desayuno-05-sm.webp",
+          "w": 960,
+          "h": 1280,
+          "bytes": 113576,
+          "origen": "Desayuno Buffet/WhatsApp Image 2026-08-18 at 16.06.25.jpeg"
+        },
+        {
+          "src": "desayuno-06.webp",
+          "thumb": "desayuno-06-sm.webp",
+          "w": 960,
+          "h": 1280,
+          "bytes": 145978,
+          "origen": "Desayuno Buffet/WhatsApp Image 2026-08-18 at 16.06.26.jpeg"
+        }
+      ],
+      "videos": []
+    },
+    "alrededores": {
+      "images": [
+        {
+          "src": "alrededores-01.webp",
+          "thumb": "alrededores-01-sm.webp",
+          "w": 1350,
+          "h": 1800,
+          "bytes": 287328,
+          "origen": "Alrededores/U4_01_El paisaje de mi último viaje.JPG"
+        },
+        {
+          "src": "alrededores-02.webp",
+          "thumb": "alrededores-02-sm.webp",
+          "w": 612,
+          "h": 408,
+          "bytes": 24366,
+          "origen": "Alrededores/WhatsApp Image 2025-02-18 at 17.47.00.jpeg"
+        },
+        {
+          "src": "alrededores-03.webp",
+          "thumb": "alrededores-03-sm.webp",
+          "w": 1600,
+          "h": 1200,
+          "bytes": 163280,
+          "origen": "Alrededores/WhatsApp Image 2025-02-18 at 17.58.40.jpeg"
+        },
+        {
+          "src": "alrededores-04.webp",
+          "thumb": "alrededores-04-sm.webp",
+          "w": 1369,
+          "h": 913,
+          "bytes": 156616,
+          "origen": "Alrededores/WhatsApp Image 2025-02-18 at 18.08.37.jpeg"
+        }
+      ],
+      "videos": [
+        {
+          "src": "alrededores-video-01.mp4",
+          "poster": "alrededores-video-01-poster.webp",
+          "w": 576,
+          "h": 1024,
+          "dur": 11.9,
+          "bytes": 1389325,
+          "origen": "Alrededores/WhatsApp Video 2026-07-18 at 20.05.16.mp4"
+        },
+        {
+          "src": "alrededores-video-02.mp4",
+          "poster": "alrededores-video-02-poster.webp",
+          "w": 576,
+          "h": 1024,
+          "dur": 12.4,
+          "bytes": 1337917,
+          "origen": "Alrededores/WhatsApp Video 2026-07-24 at 08.37.29.mp4"
+        }
+      ]
+    },
+    "info": {
+      "images": [
+        {
+          "src": "info-01.webp",
+          "thumb": "info-01-sm.webp",
+          "w": 1600,
+          "h": 900,
+          "bytes": 34262,
+          "origen": "Precios/WhatsApp Image 2026-08-17 at 18.38.18.jpeg"
+        }
+      ],
+      "videos": []
+    }
+  },
+  "habitaciones": {
+    "hab-01": {
+      "numero": 1,
+      "tipo_origen": "individual",
+      "images": [
+        {
+          "src": "hab-01-01.webp",
+          "thumb": "hab-01-01-sm.webp",
+          "w": 1200,
+          "h": 1600,
+          "bytes": 48102,
+          "origen": "Habitaciones/Habitación n.1 individual/WhatsApp Image 2026-07-29 at 14.08.58.jpeg"
+        },
+        {
+          "src": "hab-01-02.webp",
+          "thumb": "hab-01-02-sm.webp",
+          "w": 1200,
+          "h": 1600,
+          "bytes": 37104,
+          "origen": "Habitaciones/Habitación n.1 individual/WhatsApp Image 2026-07-29 at 14.09.01.jpeg"
+        },
+        {
+          "src": "hab-01-03.webp",
+          "thumb": "hab-01-03-sm.webp",
+          "w": 1200,
+          "h": 1600,
+          "bytes": 53558,
+          "origen": "Habitaciones/Habitación n.1 individual/WhatsApp Image 2026-07-29 at 14.09.53 (3).jpeg"
+        },
+        {
+          "src": "hab-01-04.webp",
+          "thumb": "hab-01-04-sm.webp",
+          "w": 1200,
+          "h": 1600,
+          "bytes": 77948,
+          "origen": "Habitaciones/Habitación n.1 individual/WhatsApp Image 2026-08-18 at 15.02.29.jpeg"
+        },
+        {
+          "src": "hab-01-05.webp",
+          "thumb": "hab-01-05-sm.webp",
+          "w": 1200,
+          "h": 1600,
+          "bytes": 85310,
+          "origen": "Habitaciones/Habitación n.1 individual/WhatsApp Image 2026-08-18 at 15.02.30.jpeg"
+        }
+      ],
+      "videos": []
+    },
+    "hab-02": {
+      "numero": 2,
+      "tipo_origen": "Matrimonial",
+      "images": [
+        {
+          "src": "hab-02-01.webp",
+          "thumb": "hab-02-01-sm.webp",
+          "w": 1200,
+          "h": 1600,
+          "bytes": 91214,
+          "origen": "Habitaciones/Habitación n.2 Matrimonial/WhatsApp Image 2026-08-18 at 15.02.54.jpeg"
+        },
+        {
+          "src": "hab-02-02.webp",
+          "thumb": "hab-02-02-sm.webp",
+          "w": 1200,
+          "h": 1600,
+          "bytes": 74412,
+          "origen": "Habitaciones/Habitación n.2 Matrimonial/WhatsApp Image 2026-08-18 at 15.02.55 (1).jpeg"
+        },
+        {
+          "src": "hab-02-03.webp",
+          "thumb": "hab-02-03-sm.webp",
+          "w": 1200,
+          "h": 1600,
+          "bytes": 73112,
+          "origen": "Habitaciones/Habitación n.2 Matrimonial/WhatsApp Image 2026-08-18 at 15.02.55.jpeg"
+        }
+      ],
+      "videos": []
+    },
+    "hab-03": {
+      "numero": 3,
+      "tipo_origen": "Triple",
+      "images": [],
+      "videos": []
+    },
+    "hab-04": {
+      "numero": 4,
+      "tipo_origen": "Matrimonial",
+      "images": [
+        {
+          "src": "hab-04-01.webp",
+          "thumb": "hab-04-01-sm.webp",
+          "w": 1200,
+          "h": 1600,
+          "bytes": 66626,
+          "origen": "Habitaciones/Habitación n.4 Matrimonial/WhatsApp Image 2026-08-18 at 15.03.34.jpeg"
+        },
+        {
+          "src": "hab-04-02.webp",
+          "thumb": "hab-04-02-sm.webp",
+          "w": 1200,
+          "h": 1600,
+          "bytes": 67934,
+          "origen": "Habitaciones/Habitación n.4 Matrimonial/WhatsApp Image 2026-08-18 at 15.06.33 (1).jpeg"
+        }
+      ],
+      "videos": []
+    },
+    "hab-05": {
+      "numero": 5,
+      "tipo_origen": "Matrimonial",
+      "images": [
+        {
+          "src": "hab-05-01.webp",
+          "thumb": "hab-05-01-sm.webp",
+          "w": 1200,
+          "h": 1600,
+          "bytes": 69858,
+          "origen": "Habitaciones/Habitación n.5 Matrimonial/WhatsApp Image 2026-08-18 at 15.05.14 (1).jpeg"
+        },
+        {
+          "src": "hab-05-02.webp",
+          "thumb": "hab-05-02-sm.webp",
+          "w": 1200,
+          "h": 1600,
+          "bytes": 67934,
+          "origen": "Habitaciones/Habitación n.5 Matrimonial/WhatsApp Image 2026-08-18 at 15.05.14.jpeg"
+        },
+        {
+          "src": "hab-05-03.webp",
+          "thumb": "hab-05-03-sm.webp",
+          "w": 1200,
+          "h": 1600,
+          "bytes": 93138,
+          "origen": "Habitaciones/Habitación n.5 Matrimonial/WhatsApp Image 2026-08-18 at 15.05.15.jpeg"
+        }
+      ],
+      "videos": []
+    },
+    "hab-06": {
+      "numero": 6,
+      "tipo_origen": "matrimonial",
+      "images": [
+        {
+          "src": "hab-06-01.webp",
+          "thumb": "hab-06-01-sm.webp",
+          "w": 1350,
+          "h": 1800,
+          "bytes": 58508,
+          "origen": "Habitaciones/Habitación n.6 matrimonial/20240103_192438.jpg"
+        },
+        {
+          "src": "hab-06-02.webp",
+          "thumb": "hab-06-02-sm.webp",
+          "w": 1800,
+          "h": 1350,
+          "bytes": 60004,
+          "origen": "Habitaciones/Habitación n.6 matrimonial/20240103_192442.jpg"
+        },
+        {
+          "src": "hab-06-03.webp",
+          "thumb": "hab-06-03-sm.webp",
+          "w": 1800,
+          "h": 1350,
+          "bytes": 56390,
+          "origen": "Habitaciones/Habitación n.6 matrimonial/20240103_192456.jpg"
+        },
+        {
+          "src": "hab-06-04.webp",
+          "thumb": "hab-06-04-sm.webp",
+          "w": 1200,
+          "h": 1600,
+          "bytes": 86196,
+          "origen": "Habitaciones/Habitación n.6 matrimonial/WhatsApp Image 2026-08-18 at 15.05.51 (1).jpeg"
+        },
+        {
+          "src": "hab-06-05.webp",
+          "thumb": "hab-06-05-sm.webp",
+          "w": 1200,
+          "h": 1600,
+          "bytes": 63534,
+          "origen": "Habitaciones/Habitación n.6 matrimonial/WhatsApp Image 2026-08-18 at 15.05.51 (2).jpeg"
+        },
+        {
+          "src": "hab-06-06.webp",
+          "thumb": "hab-06-06-sm.webp",
+          "w": 1200,
+          "h": 1600,
+          "bytes": 62038,
+          "origen": "Habitaciones/Habitación n.6 matrimonial/WhatsApp Image 2026-08-18 at 15.05.51.jpeg"
+        }
+      ],
+      "videos": [
+        {
+          "src": "hab-06-video-01.mp4",
+          "poster": "hab-06-video-01-poster.webp",
+          "w": 720,
+          "h": 1280,
+          "dur": 5.3,
+          "bytes": 428037,
+          "origen": "Habitaciones/Habitación n.6 matrimonial/20240103_192508.mp4"
+        },
+        {
+          "src": "hab-06-video-02.mp4",
+          "poster": "hab-06-video-02-poster.webp",
+          "w": 720,
+          "h": 1280,
+          "dur": 2.4,
+          "bytes": 201192,
+          "origen": "Habitaciones/Habitación n.6 matrimonial/20240103_192626.mp4"
+        }
+      ]
+    },
+    "hab-07": {
+      "numero": 7,
+      "tipo_origen": "Matrimonial",
+      "images": [
+        {
+          "src": "hab-07-01.webp",
+          "thumb": "hab-07-01-sm.webp",
+          "w": 1200,
+          "h": 1600,
+          "bytes": 89420,
+          "origen": "Habitaciones/Habitación n.7 Matrimonial/WhatsApp Image 2026-08-18 at 15.06.33.jpeg"
+        }
+      ],
+      "videos": []
+    },
+    "hab-08": {
+      "numero": 8,
+      "tipo_origen": "Matrimonial",
+      "images": [
+        {
+          "src": "hab-08-01.webp",
+          "thumb": "hab-08-01-sm.webp",
+          "w": 1200,
+          "h": 1600,
+          "bytes": 95982,
+          "origen": "Habitaciones/Habitación n.8 Matrimonial/WhatsApp Image 2026-08-18 at 15.16.30 (1).jpeg"
+        },
+        {
+          "src": "hab-08-02.webp",
+          "thumb": "hab-08-02-sm.webp",
+          "w": 1200,
+          "h": 1600,
+          "bytes": 68200,
+          "origen": "Habitaciones/Habitación n.8 Matrimonial/WhatsApp Image 2026-08-18 at 15.16.30 (2).jpeg"
+        },
+        {
+          "src": "hab-08-03.webp",
+          "thumb": "hab-08-03-sm.webp",
+          "w": 1200,
+          "h": 1600,
+          "bytes": 59440,
+          "origen": "Habitaciones/Habitación n.8 Matrimonial/WhatsApp Image 2026-08-18 at 15.16.30.jpeg"
+        }
+      ],
+      "videos": []
+    },
+    "hab-09": {
+      "numero": 9,
+      "tipo_origen": "Doble 2 Camas",
+      "images": [
+        {
+          "src": "hab-09-01.webp",
+          "thumb": "hab-09-01-sm.webp",
+          "w": 1200,
+          "h": 1600,
+          "bytes": 80560,
+          "origen": "Habitaciones/Habitación n.9 Doble 2 Camas/WhatsApp Image 2026-08-18 at 15.16.37.jpeg"
+        },
+        {
+          "src": "hab-09-02.webp",
+          "thumb": "hab-09-02-sm.webp",
+          "w": 1200,
+          "h": 1600,
+          "bytes": 64794,
+          "origen": "Habitaciones/Habitación n.9 Doble 2 Camas/WhatsApp Image 2026-08-18 at 15.16.38 (1).jpeg"
+        },
+        {
+          "src": "hab-09-03.webp",
+          "thumb": "hab-09-03-sm.webp",
+          "w": 1200,
+          "h": 1600,
+          "bytes": 61756,
+          "origen": "Habitaciones/Habitación n.9 Doble 2 Camas/WhatsApp Image 2026-08-18 at 15.16.38.jpeg"
+        }
+      ],
+      "videos": []
+    },
+    "hab-10": {
+      "numero": 10,
+      "tipo_origen": "Doble",
+      "images": [
+        {
+          "src": "hab-10-01.webp",
+          "thumb": "hab-10-01-sm.webp",
+          "w": 1200,
+          "h": 1600,
+          "bytes": 78994,
+          "origen": "Habitaciones/Habitación n.10 Doble/WhatsApp Image 2026-08-18 at 15.16.46 (1).jpeg"
+        },
+        {
+          "src": "hab-10-02.webp",
+          "thumb": "hab-10-02-sm.webp",
+          "w": 1600,
+          "h": 1200,
+          "bytes": 78436,
+          "origen": "Habitaciones/Habitación n.10 Doble/WhatsApp Image 2026-08-18 at 15.16.46.jpeg"
+        },
+        {
+          "src": "hab-10-03.webp",
+          "thumb": "hab-10-03-sm.webp",
+          "w": 1200,
+          "h": 1600,
+          "bytes": 85690,
+          "origen": "Habitaciones/Habitación n.10 Doble/WhatsApp Image 2026-08-18 at 15.16.47.jpeg"
+        }
+      ],
+      "videos": []
+    }
+  },
+  "destacados": {
+    "reel": {
+      "src": "reel.mp4",
+      "poster": "reel-poster.webp",
+      "w": 720,
+      "h": 1280,
+      "dur": 16.6,
+      "bytes": 1834696
+    }
+  }
+}

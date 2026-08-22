@@ -1,0 +1,9 @@
+# Material original sin comprimir (1,5 GB) — se queda solo en el disco local
+HOSTAL CASA ARRAYÁN/
+
+# macOS
+.DS_Store
+._*
+
+# Node
+node_modules/

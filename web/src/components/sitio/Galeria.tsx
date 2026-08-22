@@ -1,0 +1,197 @@
+'use client';
+import { useCallback, useEffect, useMemo, useState } from 'react';
+
+export type ItemMedia = {
+  id: number | string;
+  url: string;
+  thumb?: string | null;
+  poster?: string | null;
+  tipo: string;
+  categoria?: string;
+  alt?: string;
+  titulo?: string;
+};
+
+const NOMBRES: Record<string, string> = {
+  exterior: 'La casa',
+  comunes: 'Espacios comunes',
+  desayuno: 'Desayuno',
+  alrededores: 'Alrededores',
+  habitaciones: 'Habitaciones',
+  hero: 'Vista aérea',
+  reel: 'Video',
+};
+
+export default function Galeria({
+  items,
+  conFiltros = false,
+  columnas = 3,
+}: {
+  items: ItemMedia[];
+  conFiltros?: boolean;
+  columnas?: number;
+}) {
+  const [filtro, setFiltro] = useState('todo');
+  const [abierto, setAbierto] = useState<number | null>(null);
+
+  const categorias = useMemo(() => {
+    const set = new Set(items.map((i) => i.categoria || 'otros'));
+    return ['todo', ...Array.from(set)];
+  }, [items]);
+
+  const visibles = useMemo(
+    () => (filtro === 'todo' ? items : items.filter((i) => (i.categoria || 'otros') === filtro)),
+    [items, filtro]
+  );
+
+  const cerrar = useCallback(() => setAbierto(null), []);
+  const mover = useCallback(
+    (d: number) => setAbierto((i) => (i === null ? null : (i + d + visibles.length) % visibles.length)),
+    [visibles.length]
+  );
+
+  useEffect(() => {
+    if (abierto === null) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') cerrar();
+      if (e.key === 'ArrowRight') mover(1);
+      if (e.key === 'ArrowLeft') mover(-1);
+    };
+    document.addEventListener('keydown', onKey);
+    document.body.style.overflow = 'hidden';
+    return () => {
+      document.removeEventListener('keydown', onKey);
+      document.body.style.overflow = '';
+    };
+  }, [abierto, cerrar, mover]);
+
+  const actual = abierto !== null ? visibles[abierto] : null;
+
+  return (
+    <>
+      {conFiltros && categorias.length > 2 && (
+        <div className="sin-barra mb-10 flex gap-2 overflow-x-auto pb-1">
+          {categorias.map((c) => (
+            <button
+              key={c}
+              onClick={() => setFiltro(c)}
+              className={`shrink-0 rounded-full px-4 py-2 text-[0.82rem] font-semibold transition-all duration-400 ${
+                filtro === c
+                  ? 'bg-cafe text-crema shadow-[var(--sombra-suave)]'
+                  : 'bg-white text-cafe/70 ring-1 ring-cafe/10 hover:bg-crema hover:text-espresso'
+              }`}
+            >
+              {c === 'todo' ? 'Todo' : NOMBRES[c] || c}
+            </button>
+          ))}
+        </div>
+      )}
+
+      <div
+        className="[column-fill:balance] gap-4"
+        style={{ columnCount: columnas, columnGap: '1rem' }}
+      >
+        {visibles.map((m, i) => (
+          <button
+            key={m.id}
+            onClick={() => setAbierto(i)}
+            data-reveal
+            style={{ ['--retraso' as string]: `${(i % 6) * 70}ms` }}
+            className="img-zoom group relative mb-4 block w-full break-inside-avoid overflow-hidden rounded-2xl bg-arena/30 ring-1 ring-cafe/8 transition-shadow duration-500 hover:shadow-[var(--sombra-media)]"
+          >
+            <img
+              src={m.tipo === 'video' ? m.poster || m.thumb || '' : m.thumb || m.url}
+              alt={m.alt || m.titulo || ''}
+              loading="lazy"
+              decoding="async"
+              className="w-full object-cover"
+            />
+            <span className="absolute inset-0 bg-[linear-gradient(180deg,transparent_55%,rgba(28,17,12,.6))] opacity-0 transition-opacity duration-500 group-hover:opacity-100" />
+            {m.tipo === 'video' && (
+              <span className="absolute inset-0 grid place-items-center">
+                <span className="grid h-14 w-14 place-items-center rounded-full bg-crema/25 backdrop-blur-md ring-1 ring-white/40 transition-transform duration-500 group-hover:scale-110">
+                  <svg viewBox="0 0 24 24" className="ml-1 h-5 w-5 fill-white">
+                    <path d="M6 4l14 8-14 8z" />
+                  </svg>
+                </span>
+              </span>
+            )}
+            {m.titulo && (
+              <span className="absolute bottom-3 left-4 text-[0.78rem] font-medium text-crema opacity-0 transition-all duration-500 group-hover:translate-y-0 group-hover:opacity-100 translate-y-2">
+                {m.titulo}
+              </span>
+            )}
+          </button>
+        ))}
+      </div>
+
+      {/* Visor */}
+      {actual && (
+        <div
+          className="fixed inset-0 z-[100] flex items-center justify-center bg-espresso/93 p-4 backdrop-blur-lg"
+          onClick={cerrar}
+          role="dialog"
+          aria-modal
+        >
+          <button
+            onClick={cerrar}
+            aria-label="Cerrar"
+            className="absolute right-5 top-5 grid h-11 w-11 place-items-center rounded-full text-crema/70 transition-colors hover:bg-white/10 hover:text-white"
+          >
+            <svg viewBox="0 0 24 24" className="h-6 w-6 stroke-current" fill="none" strokeWidth="1.6">
+              <path d="m6 6 12 12M18 6 6 18" strokeLinecap="round" />
+            </svg>
+          </button>
+
+          {visibles.length > 1 && (
+            <>
+              <button
+                onClick={(e) => { e.stopPropagation(); mover(-1); }}
+                aria-label="Anterior"
+                className="absolute left-3 grid h-12 w-12 place-items-center rounded-full text-crema/70 transition-all hover:bg-white/10 hover:text-white sm:left-8"
+              >
+                <svg viewBox="0 0 24 24" className="h-7 w-7 stroke-current" fill="none" strokeWidth="1.5">
+                  <path d="M15 6l-6 6 6 6" strokeLinecap="round" strokeLinejoin="round" />
+                </svg>
+              </button>
+              <button
+                onClick={(e) => { e.stopPropagation(); mover(1); }}
+                aria-label="Siguiente"
+                className="absolute right-3 grid h-12 w-12 place-items-center rounded-full text-crema/70 transition-all hover:bg-white/10 hover:text-white sm:right-8"
+              >
+                <svg viewBox="0 0 24 24" className="h-7 w-7 stroke-current" fill="none" strokeWidth="1.5">
+                  <path d="M9 6l6 6-6 6" strokeLinecap="round" strokeLinejoin="round" />
+                </svg>
+              </button>
+            </>
+          )}
+
+          <figure className="aparecer max-h-[86vh] max-w-6xl" onClick={(e) => e.stopPropagation()}>
+            {actual.tipo === 'video' ? (
+              <video
+                src={actual.url}
+                poster={actual.poster || undefined}
+                controls
+                autoPlay
+                playsInline
+                className="max-h-[80vh] rounded-2xl shadow-[var(--sombra-alta)]"
+              />
+            ) : (
+              <img
+                src={actual.url}
+                alt={actual.alt || ''}
+                className="max-h-[80vh] rounded-2xl object-contain shadow-[var(--sombra-alta)]"
+              />
+            )}
+            <figcaption className="mt-4 flex items-center justify-between text-xs text-arena/60">
+              <span>{actual.titulo || actual.alt}</span>
+              <span>
+                {(abierto ?? 0) + 1} / {visibles.length}
+              </span>
+            </figcaption>
+          </figure>
+        </div>
+      )}
+    </>
+  );
+}
