@@ -89,7 +89,7 @@ export default function Galeria({
 
       <div
         className="[column-fill:balance] gap-4"
-        style={{ columnCount: columnas, columnGap: '1rem' }}
+        style={{ columnCount: Math.max(1, Math.min(columnas, items.length)), columnGap: '1rem' }}
       >
         {visibles.map((m, i) => (
           <button

@@ -118,7 +118,12 @@ export default function LaCasa() {
               <Kicker>En movimiento</Kicker>
               <TituloSeccion className="text-espresso">Un paseo por la casa</TituloSeccion>
             </div>
-            <Galeria columnas={3} items={videos.slice(0, 6).map((m) => ({ id: m.id, url: m.url, thumb: m.thumb, poster: m.poster, tipo: m.tipo, alt: m.alt, titulo: m.titulo }))} />
+            <div className={videos.length === 1 ? 'mx-auto max-w-3xl' : ''}>
+              <Galeria
+                columnas={Math.min(videos.length, 3)}
+                items={videos.slice(0, 6).map((m) => ({ id: m.id, url: m.url, thumb: m.thumb, poster: m.poster, tipo: m.tipo, alt: m.alt, titulo: m.titulo }))}
+              />
+            </div>
           </div>
         </section>
       )}

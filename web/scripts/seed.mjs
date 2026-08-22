@@ -165,19 +165,22 @@ if ((db.prepare('SELECT COUNT(*) c FROM medios').get()).c === 0) {
         TITULOS[cat] || cat, `${TITULOS[cat] || cat} — Hostal Casa Arrayán`, f.w, f.h, i, 1);
     });
     data.videos.forEach((f, i) => {
+      // Solo los videos que siguen publicados: los descartados se movieron fuera de public/
+      if (!fs.existsSync(path.join(raiz, 'public', 'media', cat, f.src))) return;
       insMedio.run(cat, 'video', `/media/${cat}/${f.src}`, `/media/${cat}/${f.poster}`, `/media/${cat}/${f.poster}`,
         TITULOS[cat] || cat, `${TITULOS[cat] || cat} — Hostal Casa Arrayán`, f.w, f.h, i, 1);
     });
   }
-  // Videos destacados para el hero (tomas aéreas de la casa y el valle)
-  const hero = ['exterior-video-06.mp4', 'exterior-video-02.mp4', 'exterior-video-09.mp4'];
+  // Video de portada (toma aérea de la casa). Se puede cambiar o agregar más
+  // desde el panel, en Fotos y videos -> Portada.
+  const hero = ['exterior-video-06.mp4'];
   hero.forEach((v, i) => {
     const meta = manifest.categorias.exterior.videos.find((x) => x.src === v);
-    if (!meta) return;
+    if (!meta || !fs.existsSync(path.join(raiz, 'public', 'media', 'exterior', meta.src))) return;
     insMedio.run('hero', 'video', `/media/exterior/${meta.src}`, `/media/exterior/${meta.poster}`,
-      `/media/exterior/${meta.poster}`, 'Coyhaique desde el aire', 'Vista aérea de Coyhaique, Patagonia', meta.w, meta.h, i, i === 0 ? 1 : 0);
+      `/media/exterior/${meta.poster}`, 'Coyhaique desde el aire', 'Vista aérea de Coyhaique, Patagonia', meta.w, meta.h, i, 1);
   });
-  if (manifest.destacados?.reel) {
+  if (manifest.destacados?.reel && fs.existsSync(path.join(raiz, 'public', 'media', 'destacados', manifest.destacados.reel.src))) {
     const r = manifest.destacados.reel;
     insMedio.run('reel', 'video', `/media/destacados/${r.src}`, `/media/destacados/${r.poster}`,
       `/media/destacados/${r.poster}`, 'Casa Arrayán', 'Reel Hostal Casa Arrayán', r.w, r.h, 0, 1);

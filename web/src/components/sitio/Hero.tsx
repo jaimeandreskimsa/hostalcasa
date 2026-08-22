@@ -134,7 +134,7 @@ export default function Hero({
         {/* Indicadores + scroll */}
         <div className="mt-10 flex items-center justify-between">
           <div className="flex items-center gap-2">
-            {videos.map((_, i) => (
+            {videos.length > 1 && videos.map((_, i) => (
               <button
                 key={i}
                 onClick={() => setActivo(i)}
