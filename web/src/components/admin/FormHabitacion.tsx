@@ -1,6 +1,7 @@
 'use client';
 import { useActionState } from 'react';
 import { BotonEnviar, Aviso } from './Ui';
+import CampoArchivos from './CampoArchivos';
 
 type Estado = { ok?: boolean; error?: string; mensaje?: string };
 
@@ -115,14 +116,10 @@ export default function FormHabitacion({
 
         <fieldset className="rounded-[1.5rem] border border-cafe/10 bg-white p-6">
           <legend className="px-2 font-display text-lg text-espresso">Agregar fotos</legend>
-          <input
-            type="file"
-            name="fotos"
-            multiple
-            accept="image/*"
-            className="w-full rounded-xl border border-dashed border-cafe/25 bg-crema/50 p-4 text-[0.82rem] text-cafe/70 file:mr-3 file:rounded-full file:border-0 file:bg-cafe file:px-4 file:py-2 file:text-[0.78rem] file:font-semibold file:text-crema hover:file:bg-canela"
+          <CampoArchivos
+            nombre="fotos"
+            ayuda="Se convierten automáticamente a WebP optimizado (máx. 1800 px) al guardar."
           />
-          <p className="mt-2 text-[0.72rem] text-cafe/50">Se convierten automáticamente a WebP optimizado (máx. 1800 px) al guardar.</p>
         </fieldset>
 
         <Aviso estado={estado} />

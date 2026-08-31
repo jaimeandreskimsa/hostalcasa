@@ -1,0 +1,3 @@
+Arrastra aquí las fotos de la Habitación 3 (JPG o PNG, como salgan del teléfono).
+Yo las comprimo a WebP, las subo a producción y las dejo publicadas.
+

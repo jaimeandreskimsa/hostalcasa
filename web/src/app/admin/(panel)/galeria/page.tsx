@@ -1,6 +1,7 @@
 import { Encabezado, Panel, Vacio } from '@/components/admin/Piezas';
 import { BotonEnviar, Confirmar } from '@/components/admin/Ui';
 import FormAccion from '@/components/admin/FormAccion';
+import CampoArchivos from '@/components/admin/CampoArchivos';
 import { medios } from '@/lib/contenido';
 import { accionSubirMedios, accionEliminarMedio, accionAlternarMedio, accionActualizarMedio } from '../../acciones';
 
@@ -52,15 +53,7 @@ export default async function Galeria({ searchParams }: { searchParams: Promise<
             </div>
             <div>
               <label className="etiqueta" htmlFor="g-arch">Imágenes o videos</label>
-              <input
-                id="g-arch"
-                type="file"
-                name="archivos"
-                multiple
-                accept="image/*,video/mp4,video/webm"
-                required
-                className="w-full rounded-xl border border-dashed border-cafe/25 bg-crema/50 p-4 text-[0.82rem] text-cafe/70 file:mr-3 file:rounded-full file:border-0 file:bg-cafe file:px-4 file:py-2 file:text-[0.78rem] file:font-semibold file:text-crema hover:file:bg-canela"
-              />
+              <CampoArchivos id="g-arch" nombre="archivos" accept="image/*,video/mp4,video/webm" />
             </div>
             <BotonEnviar className="btn btn-cobre btn-sm w-full" cargando="Procesando…">Subir a “{CATEGORIAS.find(([k]) => k === cat)?.[1]}”</BotonEnviar>
             <p className="text-[0.73rem] leading-relaxed text-cafe/55">
