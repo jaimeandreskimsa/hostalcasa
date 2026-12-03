@@ -291,6 +291,10 @@ p { text-wrap: pretty; }
   opacity: 1;
   transform: none;
   filter: blur(0);
+  /* Importante: al soltar will-change, el elemento deja de ser bloque
+     contenedor y los position:fixed de adentro vuelven a anclarse a la
+     ventana (el visor de la galería dependía de esto). */
+  will-change: auto;
 }
 
 

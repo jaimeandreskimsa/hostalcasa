@@ -1,5 +1,6 @@
 'use client';
 import { useCallback, useEffect, useMemo, useState } from 'react';
+import { createPortal } from 'react-dom';
 
 export type ItemMedia = {
   id: number | string;
@@ -33,6 +34,9 @@ export default function Galeria({
 }) {
   const [filtro, setFiltro] = useState('todo');
   const [abierto, setAbierto] = useState<number | null>(null);
+  const [montado, setMontado] = useState(false);
+
+  useEffect(() => setMontado(true), []);
 
   const categorias = useMemo(() => {
     const set = new Set(items.map((i) => i.categoria || 'otros'));
@@ -126,19 +130,43 @@ export default function Galeria({
       </div>
 
       {/* Visor */}
-      {actual && (
+      {actual && montado && createPortal(
         <div
-          className="fixed inset-0 z-[100] flex items-center justify-center bg-espresso/93 p-4 backdrop-blur-lg"
+          className="fixed inset-0 z-[100] bg-espresso/95 backdrop-blur-lg"
           onClick={cerrar}
           role="dialog"
           aria-modal
+          aria-label={actual.titulo || 'Imagen ampliada'}
         >
+          {/* La foto se dimensiona contra la ventana, no contra el contenedor:
+              así nunca se sale de pantalla ni queda más chica de lo necesario. */}
+          <div className="grid h-full w-full place-items-center p-3 sm:p-6">
+            {actual.tipo === 'video' ? (
+              <video
+                src={actual.url}
+                poster={actual.poster || undefined}
+                controls
+                autoPlay
+                playsInline
+                onClick={(e) => e.stopPropagation()}
+                className="max-h-[82vh] max-w-[94vw] rounded-xl"
+              />
+            ) : (
+              <img
+                src={actual.url}
+                alt={actual.alt || ''}
+                onClick={(e) => e.stopPropagation()}
+                className="aparecer h-auto w-auto max-h-[82vh] max-w-[94vw] rounded-xl object-contain"
+              />
+            )}
+          </div>
+
           <button
             onClick={cerrar}
             aria-label="Cerrar"
-            className="absolute right-5 top-5 grid h-11 w-11 place-items-center rounded-full text-crema/70 transition-colors hover:bg-white/10 hover:text-white"
+            className="absolute right-4 top-4 grid h-11 w-11 place-items-center rounded-full bg-espresso/60 text-crema/80 backdrop-blur-md transition-colors hover:bg-espresso/90 hover:text-white"
           >
-            <svg viewBox="0 0 24 24" className="h-6 w-6 stroke-current" fill="none" strokeWidth="1.6">
+            <svg viewBox="0 0 24 24" className="h-5 w-5 stroke-current" fill="none" strokeWidth="1.8">
               <path d="m6 6 12 12M18 6 6 18" strokeLinecap="round" />
             </svg>
           </button>
@@ -148,49 +176,29 @@ export default function Galeria({
               <button
                 onClick={(e) => { e.stopPropagation(); mover(-1); }}
                 aria-label="Anterior"
-                className="absolute left-3 grid h-12 w-12 place-items-center rounded-full text-crema/70 transition-all hover:bg-white/10 hover:text-white sm:left-8"
+                className="absolute left-2 top-1/2 grid h-12 w-12 -translate-y-1/2 place-items-center rounded-full bg-espresso/55 text-crema/80 backdrop-blur-md transition-colors hover:bg-espresso/90 hover:text-white sm:left-5"
               >
-                <svg viewBox="0 0 24 24" className="h-7 w-7 stroke-current" fill="none" strokeWidth="1.5">
+                <svg viewBox="0 0 24 24" className="h-6 w-6 stroke-current" fill="none" strokeWidth="1.6">
                   <path d="M15 6l-6 6 6 6" strokeLinecap="round" strokeLinejoin="round" />
                 </svg>
               </button>
               <button
                 onClick={(e) => { e.stopPropagation(); mover(1); }}
                 aria-label="Siguiente"
-                className="absolute right-3 grid h-12 w-12 place-items-center rounded-full text-crema/70 transition-all hover:bg-white/10 hover:text-white sm:right-8"
+                className="absolute right-2 top-1/2 grid h-12 w-12 -translate-y-1/2 place-items-center rounded-full bg-espresso/55 text-crema/80 backdrop-blur-md transition-colors hover:bg-espresso/90 hover:text-white sm:right-5"
               >
-                <svg viewBox="0 0 24 24" className="h-7 w-7 stroke-current" fill="none" strokeWidth="1.5">
+                <svg viewBox="0 0 24 24" className="h-6 w-6 stroke-current" fill="none" strokeWidth="1.6">
                   <path d="M9 6l6 6-6 6" strokeLinecap="round" strokeLinejoin="round" />
                 </svg>
               </button>
+
+              <p className="pointer-events-none absolute bottom-5 left-1/2 -translate-x-1/2 rounded-full bg-espresso/60 px-3.5 py-1.5 text-[0.75rem] text-arena/80 backdrop-blur-md">
+                {(abierto ?? 0) + 1} / {visibles.length}
+              </p>
             </>
           )}
-
-          <figure className="aparecer max-h-[86vh] max-w-6xl" onClick={(e) => e.stopPropagation()}>
-            {actual.tipo === 'video' ? (
-              <video
-                src={actual.url}
-                poster={actual.poster || undefined}
-                controls
-                autoPlay
-                playsInline
-                className="max-h-[80vh] rounded-2xl shadow-[var(--sombra-alta)]"
-              />
-            ) : (
-              <img
-                src={actual.url}
-                alt={actual.alt || ''}
-                className="max-h-[80vh] rounded-2xl object-contain shadow-[var(--sombra-alta)]"
-              />
-            )}
-            <figcaption className="mt-4 flex items-center justify-between text-xs text-arena/60">
-              <span>{actual.titulo || actual.alt}</span>
-              <span>
-                {(abierto ?? 0) + 1} / {visibles.length}
-              </span>
-            </figcaption>
-          </figure>
-        </div>
+        </div>,
+        document.body
       )}
     </>
   );
