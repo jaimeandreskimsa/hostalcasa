@@ -42,9 +42,7 @@ export default function Inicio() {
         buscador={<Buscador />}
       />
 
-      <Marquesina
-        items={['Desayuno casero incluido', 'Baño privado', 'Estufa a leña', 'WiFi liberado', 'A pasos del centro', 'Carretera Austral']}
-      />
+      <Marquesina items={(a.marquesina_items || '').split('\n').map((x) => x.trim()).filter(Boolean)} />
 
       {/* ---------------- La casa ---------------- */}
       <section className="relative overflow-hidden bg-nieve py-24 lg:py-36">

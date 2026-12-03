@@ -14,6 +14,16 @@ const esquema = fs.readFileSync(path.join(raiz, 'src', 'lib', 'db.ts'), 'utf8');
 const sql = esquema.split('db.exec(`')[1].split('`);')[0];
 db.exec(sql);
 
+// CREATE TABLE IF NOT EXISTS no toca las tablas que ya existen: las columnas
+// nuevas hay que agregarlas a mano. Debe coincidir con migrar() en db.ts.
+for (const [tabla, columna, tipo] of [['habitaciones', 'precio_single', 'INTEGER NOT NULL DEFAULT 0']]) {
+  const cols = db.prepare(`PRAGMA table_info(${tabla})`).all().map((c) => c.name);
+  if (!cols.includes(columna)) {
+    db.exec(`ALTER TABLE ${tabla} ADD COLUMN ${columna} ${tipo}`);
+    console.log(`→ columna agregada: ${tabla}.${columna}`);
+  }
+}
+
 const hash = (pass) => {
   const salt = crypto.randomBytes(16).toString('hex');
   return `${salt}:${crypto.scryptSync(pass, salt, 64).toString('hex')}`;
@@ -90,31 +100,31 @@ const defs = [
   { n: 1,  nombre: 'Individual Cordillera',  tipo: 'Individual',  cap: 1, camas: '1 cama de plaza y media', precio: 55000, m2: 12,
     corta: 'Compacta y luminosa, pensada para quien viaja solo por la Patagonia.',
     desc: 'Una habitación acogedora con cama de plaza y media, escritorio, clóset y baño privado. Ventana con vista a la calle y calefacción central para las mañanas frías de Coyhaique.' },
-  { n: 2,  nombre: 'Matrimonial Arrayán',    tipo: 'Matrimonial', cap: 2, camas: '1 cama queen', precio: 65000, m2: 18,
+  { n: 2,  nombre: 'Matrimonial Arrayán',    tipo: 'Matrimonial', cap: 2, camas: '1 cama queen', precio: 65000, single: 55000, m2: 18,
     corta: 'Cama queen, madera tibia y luz de la tarde entrando por la ventana.',
     desc: 'Habitación matrimonial con cama queen, ropa de cama de algodón, clóset amplio y baño privado con ducha. Espacio tranquilo, ideal para descansar después de la ruta.' },
   { n: 3,  nombre: 'Triple Patagonia',       tipo: 'Triple',      cap: 3, camas: '1 cama queen + 1 individual', precio: 85000, m2: 22,
     corta: 'La más amplia de la casa, perfecta para familias o grupos de tres.',
     desc: 'Habitación triple con cama queen y una individual, baño privado y espacio de sobra para mochilas y equipo de viaje.' },
-  { n: 4,  nombre: 'Matrimonial Coigüe',     tipo: 'Matrimonial', cap: 2, camas: '1 cama queen', precio: 65000, m2: 17,
+  { n: 4,  nombre: 'Matrimonial Coigüe',     tipo: 'Matrimonial', cap: 2, camas: '1 cama queen', precio: 65000, single: 55000, m2: 17,
     corta: 'Silenciosa, con piso de madera y ventana al patio.',
     desc: 'Matrimonial con cama queen y baño privado. Una de las habitaciones más silenciosas de la casa, con piso de madera y buena luz natural.' },
-  { n: 5,  nombre: 'Matrimonial Ñire',       tipo: 'Matrimonial', cap: 2, camas: '1 cama queen', precio: 65000, m2: 17,
+  { n: 5,  nombre: 'Matrimonial Ñire',       tipo: 'Matrimonial', cap: 2, camas: '1 cama queen', precio: 65000, single: 55000, m2: 17,
     corta: 'Amplia, con velador, escritorio y baño privado con ducha.',
     desc: 'Habitación matrimonial cómoda y luminosa, con cama queen, veladores, escritorio y baño privado con ducha de agua caliente permanente.' },
-  { n: 6,  nombre: 'Matrimonial Lenga',      tipo: 'Matrimonial', cap: 2, camas: '1 cama queen', precio: 65000, m2: 19,
+  { n: 6,  nombre: 'Matrimonial Lenga',      tipo: 'Matrimonial', cap: 2, camas: '1 cama queen', precio: 65000, single: 55000, m2: 19,
     corta: 'La favorita de quienes vuelven: espaciosa y muy tibia.',
     desc: 'Matrimonial amplia con cama queen, buena aislación y baño privado. Una de las preferidas por su temperatura y su vista.' },
-  { n: 7,  nombre: 'Matrimonial Calafate',   tipo: 'Matrimonial', cap: 2, camas: '1 cama queen', precio: 65000, m2: 16,
+  { n: 7,  nombre: 'Matrimonial Calafate',   tipo: 'Matrimonial', cap: 2, camas: '1 cama queen', precio: 65000, single: 55000, m2: 16,
     corta: 'Sencilla y cálida, con todo lo necesario para dos.',
     desc: 'Habitación matrimonial con cama queen, clóset, TV y baño privado. Simple, limpia y cálida.' },
-  { n: 8,  nombre: 'Matrimonial Mañío',      tipo: 'Matrimonial', cap: 2, camas: '1 cama queen', precio: 65000, m2: 17,
+  { n: 8,  nombre: 'Matrimonial Mañío',      tipo: 'Matrimonial', cap: 2, camas: '1 cama queen', precio: 65000, single: 55000, m2: 17,
     corta: 'Ventanal grande y mucha luz durante el largo verano austral.',
     desc: 'Matrimonial con cama queen y ventanal amplio que llena la pieza de luz en los días largos del verano patagónico. Baño privado con ducha.' },
-  { n: 9,  nombre: 'Doble Twin Simpson',     tipo: 'Doble Twin',  cap: 2, camas: '2 camas individuales', precio: 67000, m2: 18,
+  { n: 9,  nombre: 'Doble Twin Simpson',     tipo: 'Doble Twin',  cap: 2, camas: '2 camas individuales', precio: 67000, single: 55000, m2: 18,
     corta: 'Dos camas separadas: ideal para amigos o compañeros de ruta.',
     desc: 'Habitación doble con dos camas individuales, baño privado y espacio para equipaje. La opción preferida por quienes viajan acompañados sin compartir cama.' },
-  { n: 10, nombre: 'Doble Twin Baguales',    tipo: 'Doble Twin',  cap: 2, camas: '2 camas individuales', precio: 67000, m2: 18,
+  { n: 10, nombre: 'Doble Twin Baguales',    tipo: 'Doble Twin',  cap: 2, camas: '2 camas individuales', precio: 67000, single: 55000, m2: 18,
     corta: 'Cómoda, tranquila y con baño privado propio.',
     desc: 'Doble con dos camas individuales, clóset, TV y baño privado. Buena elección para estadías largas.' },
 ];
@@ -122,8 +132,8 @@ const defs = [
 const slugify = (s) => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
 
 const insHab = db.prepare(`INSERT INTO habitaciones
-  (numero, nombre, slug, tipo, descripcion, descripcion_corta, capacidad, camas, metros, precio_base, precio_persona_extra, amenities, orden, activa, destacada)
-  VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)`);
+  (numero, nombre, slug, tipo, descripcion, descripcion_corta, capacidad, camas, metros, precio_base, precio_single, precio_persona_extra, amenities, orden, activa, destacada)
+  VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)`);
 const insImg = db.prepare('INSERT INTO habitacion_imagenes (habitacion_id, url, thumb, alt, orden, portada) VALUES (?,?,?,?,?,?)');
 
 if ((db.prepare('SELECT COUNT(*) c FROM habitaciones').get()).c === 0) {
@@ -134,7 +144,7 @@ if ((db.prepare('SELECT COUNT(*) c FROM habitaciones').get()).c === 0) {
     const destacada = [2, 6, 9].includes(d.n) ? 1 : 0;
     const info = insHab.run(
       d.n, d.nombre, slugify(d.nombre), d.tipo, d.desc, d.corta, d.cap, d.camas, d.m2,
-      d.precio, 0, JSON.stringify(AMEN), d.n, activa, destacada
+      d.precio, d.single ?? 0, 0, JSON.stringify(AMEN), d.n, activa, destacada
     );
     fotos.forEach((f, i) => {
       insImg.run(info.lastInsertRowid, `/media/habitaciones/${key}/${f.src}`, `/media/habitaciones/${key}/${f.thumb}`,
@@ -193,7 +203,7 @@ if ((db.prepare('SELECT COUNT(*) c FROM medios').get()).c === 0) {
 /* ------------------------------- Servicios ------------------------------- */
 const servicios = [
   ['desayuno', 'Desayuno buffet casero', 'Pan amasado del día, mermeladas caseras, huevos, fiambres, fruta y café de grano. Incluido en toda tarifa.'],
-  ['leña', 'Estufa a leña encendida', 'El living se calienta con leña desde temprano. El mejor lugar de la casa para planificar la ruta del día siguiente.'],
+  ['leña', 'Calefacción central', 'Toda la casa temperada, también las habitaciones. Llegas de la ruta y entras en calor de inmediato.'],
   ['bano', 'Baño privado en cada pieza', 'Todas las habitaciones tienen baño propio con ducha y agua caliente las 24 horas.'],
   ['wifi', 'WiFi liberado', 'Conexión en toda la casa, también en las habitaciones. Escritorio disponible si necesitas trabajar.'],
   ['auto', 'Estacionamiento', 'Espacio propio dentro del terreno para dejar el auto o la camioneta con tranquilidad.'],

@@ -25,9 +25,14 @@ export function medios(categoria?: string, soloActivos = true): Medio[] {
   return (categoria ? getDb().prepare(sql).all(categoria) : getDb().prepare(sql).all()) as Medio[];
 }
 
+/**
+ * Medios de la galería general. Se dejan fuera la portada y el desayuno:
+ * el desayuno tiene su propia sección en "La casa" y repetirlo aquí
+ * hacía la galería monótona.
+ */
 export function mediosGaleria(): Medio[] {
   return getDb()
-    .prepare("SELECT * FROM medios WHERE activo = 1 AND categoria NOT IN ('hero') ORDER BY categoria, orden, id")
+    .prepare("SELECT * FROM medios WHERE activo = 1 AND categoria NOT IN ('hero','desayuno') ORDER BY categoria, orden, id")
     .all() as Medio[];
 }
 

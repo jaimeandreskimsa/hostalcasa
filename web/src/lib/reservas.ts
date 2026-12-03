@@ -14,6 +14,7 @@ export type Habitacion = {
   camas: string;
   metros: number;
   precio_base: number;
+  precio_single: number;
   precio_persona_extra: number;
   amenities: string;
   orden: number;
@@ -86,8 +87,16 @@ export function imagenesTodas(): Record<number, Imagen[]> {
 
 type Temporada = { id: number; nombre: string; desde: string; hasta: string; tipo_ajuste: string; valor: number; min_noches: number; color: string };
 
-export function precioNoche(hab: Habitacion, fecha: string): { precio: number; temporada?: string } {
+/** Tarifa base de la habitación según cuántas personas se alojen. */
+export function tarifaBase(hab: Habitacion, huespedes = 0): number {
+  if (huespedes === 1 && hab.precio_single > 0) return hab.precio_single;
+  return hab.precio_base;
+}
+
+export function precioNoche(hab: Habitacion, fecha: string, huespedes = 0): { precio: number; temporada?: string } {
   const db = getDb();
+  const base = tarifaBase(hab, huespedes);
+
   const override = db
     .prepare('SELECT precio FROM tarifas_dia WHERE habitacion_id = ? AND fecha = ?')
     .get(hab.id, fecha) as { precio: number } | undefined;
@@ -96,9 +105,23 @@ export function precioNoche(hab: Habitacion, fecha: string): { precio: number; t
   const t = db
     .prepare('SELECT * FROM temporadas WHERE activa = 1 AND desde <= ? AND hasta >= ? ORDER BY id DESC LIMIT 1')
     .get(fecha, fecha) as Temporada | undefined;
-  if (!t) return { precio: hab.precio_base };
+  if (!t) return { precio: base };
   if (t.tipo_ajuste === 'fijo') return { precio: t.valor, temporada: t.nombre };
-  return { precio: Math.round(hab.precio_base * (1 + t.valor / 100)), temporada: t.nombre };
+  return { precio: Math.round(base * (1 + t.valor / 100)), temporada: t.nombre };
+}
+
+/** Temporadas activas con el precio que deja cada una, para mostrarlas en la ficha. */
+export function temporadasDe(hab: Habitacion, huespedes = 0) {
+  const base = tarifaBase(hab, huespedes);
+  const hoyISO = new Date().toISOString().slice(0, 10);
+  return (
+    getDb()
+      .prepare('SELECT * FROM temporadas WHERE activa = 1 AND hasta >= ? ORDER BY desde')
+      .all(hoyISO) as Temporada[]
+  ).map((t) => ({
+    ...t,
+    precio: t.tipo_ajuste === 'fijo' ? t.valor : Math.round(base * (1 + t.valor / 100)),
+  }));
 }
 
 export type LineaTarifa = { fecha: string; precio: number; temporada?: string };
@@ -106,7 +129,7 @@ export type LineaTarifa = { fecha: string; precio: number; temporada?: string };
 export function cotizar(hab: Habitacion, checkin: string, checkout: string, huespedes = 1) {
   const dias = rangoFechas(checkin, checkout);
   const lineas: LineaTarifa[] = dias.map((f) => {
-    const { precio, temporada } = precioNoche(hab, f);
+    const { precio, temporada } = precioNoche(hab, f, huespedes);
     return { fecha: f, precio, temporada };
   });
   const extra = Math.max(0, huespedes - hab.capacidad) * hab.precio_persona_extra;

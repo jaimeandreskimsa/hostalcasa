@@ -39,6 +39,7 @@ function init(db: Database.Database) {
       camas TEXT DEFAULT '',
       metros INTEGER DEFAULT 0,
       precio_base INTEGER NOT NULL DEFAULT 0,
+      precio_single INTEGER NOT NULL DEFAULT 0,
       precio_persona_extra INTEGER NOT NULL DEFAULT 0,
       amenities TEXT DEFAULT '[]',
       orden INTEGER DEFAULT 0,
@@ -182,10 +183,23 @@ function init(db: Database.Database) {
   `);
 }
 
+/** Agrega columnas nuevas a bases que se crearon con una versión anterior. */
+function migrar(db: Database.Database) {
+  const columnas = (tabla: string) =>
+    (db.prepare(`PRAGMA table_info(${tabla})`).all() as { name: string }[]).map((c) => c.name);
+  const faltantes: [string, string, string][] = [
+    ['habitaciones', 'precio_single', 'INTEGER NOT NULL DEFAULT 0'],
+  ];
+  for (const [tabla, col, tipo] of faltantes) {
+    if (!columnas(tabla).includes(col)) db.exec(`ALTER TABLE ${tabla} ADD COLUMN ${col} ${tipo}`);
+  }
+}
+
 export function getDb(): Database.Database {
   if (!global.__arrayanDb) {
     const db = new Database(path.join(DATA_DIR, 'arrayan.db'));
     init(db);
+    migrar(db);
     global.__arrayanDb = db;
   }
   return global.__arrayanDb;
@@ -262,6 +276,8 @@ export const AJUSTES_DEFAULT: Ajustes = {
   desayuno_titulo: 'Desayuno buffet casero',
   desayuno_texto:
     'Pan amasado recién salido del horno, mermeladas de calafate y rosa mosqueta, huevos, frutas, quesos, café de grano y té. Servido cada mañana de 8:00 a 10:30.',
+  marquesina_items:
+    'Desayuno casero incluido\nBaño privado\nCalefacción central\nWiFi liberado\nA pasos del centro\nCarretera Austral',
   banner_activo: '0',
   banner_texto: '',
   reservas_activas: '1',

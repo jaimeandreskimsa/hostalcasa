@@ -70,6 +70,12 @@ export default function TarjetaHabitacion({
         </h3>
         <p className="mt-2.5 flex-1 text-sm leading-relaxed text-cafe/75">{hab.descripcion_corta}</p>
 
+        {hab.precio_single > 0 && hab.precio_single < hab.precio_base && (
+          <p className="mt-3 inline-flex w-fit items-center gap-1.5 rounded-full bg-crema px-3 py-1.5 text-[0.75rem] font-semibold text-canela">
+            {clp(hab.precio_single)} si viajas solo
+          </p>
+        )}
+
         <div className="mt-5 flex flex-wrap items-center gap-x-4 gap-y-2 text-[0.78rem] text-cafe/70">
           <span className="inline-flex items-center gap-1.5">
             <Icono nombre="personas" className="h-4 w-4 text-cobre" />

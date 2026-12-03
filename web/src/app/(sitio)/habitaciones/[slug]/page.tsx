@@ -6,9 +6,10 @@ import Buscador from '@/components/sitio/Buscador';
 import Foto from '@/components/ui/Foto';
 import Icono from '@/components/ui/Icono';
 import { Kicker } from '@/components/ui/Titulo';
-import { habitacionPorSlug, imagenesDe, habitaciones, imagenesTodas } from '@/lib/reservas';
+import { habitacionPorSlug, imagenesDe, habitaciones, imagenesTodas, temporadasDe } from '@/lib/reservas';
 import { getAjustes } from '@/lib/db';
 import { clp } from '@/lib/formato';
+import { fechaLarga } from '@/lib/fechas';
 import TarjetaHabitacion from '@/components/sitio/TarjetaHabitacion';
 
 export const dynamic = 'force-dynamic';
@@ -29,6 +30,7 @@ export default async function DetalleHabitacion({ params }: { params: Promise<{ 
   const a = getAjustes();
   const amen: string[] = JSON.parse(hab.amenities || '[]');
   const otras = habitaciones(true).filter((h) => h.id !== hab.id).slice(0, 3);
+  const temporadas = temporadasDe(hab);
   const imgs = imagenesTodas();
 
   return (
@@ -97,6 +99,11 @@ export default async function DetalleHabitacion({ params }: { params: Promise<{ 
                   <p className="text-[0.7rem] uppercase tracking-[0.16em] text-arena/60">Tarifa por noche</p>
                   <p className="mt-2 font-display text-4xl text-crema">{clp(hab.precio_base)}</p>
                   <p className="mt-1.5 text-[0.8rem] text-arena/60">IVA incluido · desayuno incluido</p>
+                  {hab.precio_single > 0 && hab.precio_single < hab.precio_base && (
+                    <p className="mt-3 inline-flex rounded-full bg-white/10 px-3 py-1.5 text-[0.78rem] font-semibold text-cobre-claro">
+                      {clp(hab.precio_single)} para una sola persona
+                    </p>
+                  )}
                 </div>
               </div>
               <div className="p-6">
@@ -116,6 +123,27 @@ export default async function DetalleHabitacion({ params }: { params: Promise<{ 
                   <li className="flex justify-between"><span>Check-out</span><span className="font-semibold text-espresso">hasta {a.checkout_hora}</span></li>
                   <li className="flex justify-between"><span>Pago</span><span className="font-semibold text-espresso">al check-in</span></li>
                 </ul>
+                {temporadas.length > 0 && (
+                  <div className="mt-6 border-t border-cafe/10 pt-6">
+                    <p className="text-[0.66rem] font-bold uppercase tracking-[0.13em] text-cafe/45">Tarifas por temporada</p>
+                    <ul className="mt-3 space-y-2.5">
+                      {temporadas.map((t) => (
+                        <li key={t.id} className="flex items-start justify-between gap-3 text-[0.82rem]">
+                          <span className="text-cafe/70">
+                            {t.nombre}
+                            <span className="block text-[0.72rem] text-cafe/45">
+                              {fechaLarga(t.desde)} — {fechaLarga(t.hasta)}
+                              {t.min_noches > 1 && ` · mín. ${t.min_noches} noches`}
+                            </span>
+                          </span>
+                          <span className="shrink-0 font-semibold text-espresso">{clp(t.precio)}</span>
+                        </li>
+                      ))}
+                    </ul>
+                    <p className="mt-3 text-[0.72rem] text-cafe/45">Fuera de esas fechas rige la tarifa de arriba.</p>
+                  </div>
+                )}
+
                 <p className="mt-5 rounded-xl bg-crema p-4 text-[0.78rem] leading-relaxed text-cafe/70">{a.politica_cancelacion}</p>
               </div>
             </div>

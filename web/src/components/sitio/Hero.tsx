@@ -70,7 +70,6 @@ export default function Hero({
       {/* Veladuras */}
       <div className="absolute inset-0 -z-10 bg-[linear-gradient(180deg,rgba(28,17,12,.72)_0%,rgba(28,17,12,.28)_32%,rgba(28,17,12,.55)_68%,rgba(28,17,12,.92)_100%)]" />
       <div className="absolute inset-0 -z-10 bg-[radial-gradient(75%_60%_at_50%_45%,transparent_0%,rgba(28,17,12,.55)_100%)]" />
-      <div className="grano absolute inset-0 -z-10 opacity-30" />
 
       <div className="contenedor relative">
         <div className="max-w-3xl">

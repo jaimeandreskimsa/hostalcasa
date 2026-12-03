@@ -87,6 +87,11 @@ export default function FormHabitacion({
               <input id="precio_base" name="precio_base" type="number" min={0} step={1000} defaultValue={h.precio_base ?? 65000} className="campo" required />
             </div>
             <div>
+              <label className="etiqueta" htmlFor="precio_single">Tarifa para 1 sola persona (CLP)</label>
+              <input id="precio_single" name="precio_single" type="number" min={0} step={1000} defaultValue={h.precio_single ?? 0} className="campo" />
+              <p className="mt-1.5 text-[0.72rem] text-cafe/50">Déjalo en 0 si no aplica. Si lo llenas, se cobra ese valor cuando se aloja una sola persona.</p>
+            </div>
+            <div>
               <label className="etiqueta" htmlFor="precio_persona_extra">Persona adicional (CLP)</label>
               <input id="precio_persona_extra" name="precio_persona_extra" type="number" min={0} step={1000} defaultValue={h.precio_persona_extra ?? 0} className="campo" />
             </div>

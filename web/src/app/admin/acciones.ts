@@ -157,6 +157,7 @@ export async function accionGuardarHabitacion(_prev: Estado, fd: FormData): Prom
     camas: s(fd, 'camas'),
     metros: n(fd, 'metros'),
     precio_base: n(fd, 'precio_base'),
+    precio_single: n(fd, 'precio_single'),
     precio_persona_extra: n(fd, 'precio_persona_extra'),
     amenities,
     orden: n(fd, 'orden'),
@@ -171,16 +172,16 @@ export async function accionGuardarHabitacion(_prev: Estado, fd: FormData): Prom
       db.prepare(
         `UPDATE habitaciones SET numero=@numero, nombre=@nombre, slug=@slug, tipo=@tipo, descripcion=@descripcion,
           descripcion_corta=@descripcion_corta, capacidad=@capacidad, camas=@camas, metros=@metros,
-          precio_base=@precio_base, precio_persona_extra=@precio_persona_extra, amenities=@amenities,
+          precio_base=@precio_base, precio_single=@precio_single, precio_persona_extra=@precio_persona_extra, amenities=@amenities,
           orden=@orden, activa=@activa, destacada=@destacada WHERE id=@id`
       ).run({ ...datos, id });
     } else {
       const info = db
         .prepare(
           `INSERT INTO habitaciones (numero,nombre,slug,tipo,descripcion,descripcion_corta,capacidad,camas,metros,
-            precio_base,precio_persona_extra,amenities,orden,activa,destacada)
+            precio_base,precio_single,precio_persona_extra,amenities,orden,activa,destacada)
            VALUES (@numero,@nombre,@slug,@tipo,@descripcion,@descripcion_corta,@capacidad,@camas,@metros,
-            @precio_base,@precio_persona_extra,@amenities,@orden,@activa,@destacada)`
+            @precio_base,@precio_single,@precio_persona_extra,@amenities,@orden,@activa,@destacada)`
         )
         .run(datos);
       habId = Number(info.lastInsertRowid);

@@ -69,6 +69,11 @@ export default async function Contenido({ searchParams }: { searchParams: Promis
                   <label className="etiqueta" htmlFor="sitio_tagline">Lema (pie de página)</label>
                   <input id="sitio_tagline" name="sitio_tagline" defaultValue={a.sitio_tagline} className="campo" />
                 </div>
+                <div>
+                  <label className="etiqueta" htmlFor="marquesina_items">Cinta que se desliza bajo la portada</label>
+                  <textarea id="marquesina_items" name="marquesina_items" rows={6} defaultValue={a.marquesina_items} className="campo resize-none" />
+                  <p className="mt-1.5 text-[0.72rem] text-cafe/50">Una frase por línea. Se repiten en bucle de izquierda a derecha.</p>
+                </div>
               </div>
             </Panel>
 
