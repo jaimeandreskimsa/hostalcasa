@@ -277,7 +277,7 @@ export const AJUSTES_DEFAULT: Ajustes = {
   desayuno_texto:
     'Pan amasado recién salido del horno, mermeladas de calafate y rosa mosqueta, huevos, frutas, quesos, café de grano y té. Servido cada mañana de 8:00 a 10:30.',
   marquesina_items:
-    'Desayuno casero incluido\nBaño privado\nCalefacción central\nWiFi liberado\nA pasos del centro\nCarretera Austral',
+    'Desayuno incluido\nBaño privado\nCalefacción central\nWiFi liberado\nA pasos del centro\nCarretera Austral',
   banner_activo: '0',
   banner_texto: '',
   reservas_activas: '1',
