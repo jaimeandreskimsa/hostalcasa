@@ -15,13 +15,6 @@ export function slugify(s: string): string {
     .replace(/^-|-$/g, '');
 }
 
-export function codigoReserva(): string {
-  const letras = 'ABCDEFGHJKLMNPQRSTUVWXYZ';
-  const n = Math.floor(Math.random() * 9000 + 1000);
-  const l = letras[Math.floor(Math.random() * letras.length)] + letras[Math.floor(Math.random() * letras.length)];
-  return `CA-${l}${n}`;
-}
-
 export const ESTADOS: Record<string, { label: string; color: string }> = {
   pendiente: { label: 'Pendiente', color: 'amber' },
   confirmada: { label: 'Confirmada', color: 'verde' },

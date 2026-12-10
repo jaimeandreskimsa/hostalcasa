@@ -130,7 +130,7 @@ export default async function Calendario({ searchParams }: { searchParams: Promi
                     if (c.tomadas === 0) {
                       return (
                         <td key={f} className={`border-b border-l border-cafe/6 p-0 ${f === hoyISO ? 'bg-cobre/8' : finde ? 'bg-crema/40' : ''}`}>
-                          <Link href="/admin/reservas/nueva" title={titulo} className="block h-9 w-full transition-colors hover:bg-cobre/20" />
+                          <Link href={`/admin/reservas/nueva?habitacion=${h.id}&checkin=${f}`} title={titulo} className="block h-9 w-full transition-colors hover:bg-cobre/20" />
                         </td>
                       );
                     }

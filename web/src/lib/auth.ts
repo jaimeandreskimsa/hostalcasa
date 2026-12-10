@@ -76,7 +76,12 @@ export function leerToken(token?: string | null): Sesion | null {
 
 export async function sesionActual(): Promise<Sesion | null> {
   const c = await cookies();
-  return leerToken(c.get(COOKIE)?.value);
+  const s = leerToken(c.get(COOKIE)?.value);
+  if (!s) return null;
+  // La firma sola no basta: si el usuario fue eliminado o cambió de rol,
+  // el token viejo no debe seguir abriendo el panel.
+  const fila = getDb().prepare('SELECT id, email, nombre, rol FROM usuarios WHERE id = ?').get(s.id) as Sesion | undefined;
+  return fila || null;
 }
 
 export async function requireSesion(): Promise<Sesion> {

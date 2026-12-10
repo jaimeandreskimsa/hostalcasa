@@ -16,7 +16,9 @@ export async function generateMetadata(): Promise<Metadata> {
       type: 'website',
       locale: 'es_CL',
       siteName: a.sitio_nombre,
+      images: [{ url: '/og.jpg', width: 1200, height: 630, alt: a.sitio_nombre }],
     },
+    twitter: { card: 'summary_large_image', images: ['/og.jpg'] },
   };
 }
 
@@ -47,6 +49,8 @@ export default function SitioLayout({ children }: { children: React.ReactNode })
             '@type': 'LodgingBusiness',
             name: a.sitio_nombre,
             description: a.seo_descripcion,
+            image: `${(process.env.SITIO_URL || '').replace(/\/$/, '')}/og.jpg`,
+            priceRange: '$$',
             address: {
               '@type': 'PostalAddress',
               streetAddress: a.contacto_direccion,

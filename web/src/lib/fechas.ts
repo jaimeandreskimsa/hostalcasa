@@ -60,3 +60,10 @@ export function fechaDiaMes(s: string): string {
 export function esValida(s: string): boolean {
   return /^\d{4}-\d{2}-\d{2}$/.test(s) && !isNaN(parse(s).getTime());
 }
+
+/** "1 de enero" — para temporadas que se repiten todos los años. */
+export function fechaSinAnio(s: string): string {
+  if (!s) return '';
+  const d = parse(s);
+  return `${d.getDate()} de ${MESES[d.getMonth()]}`;
+}

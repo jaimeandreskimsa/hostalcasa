@@ -1,6 +1,6 @@
 import { getDb } from './db';
 import { noches, rangoFechas, hoy } from './fechas';
-import { codigoReserva } from './formato';
+import crypto from 'node:crypto';
 
 export type Habitacion = {
   id: number;
@@ -55,6 +55,20 @@ export type Reserva = {
 
 export const ESTADOS_OCUPAN = ['pendiente', 'confirmada', 'checkin'];
 
+/**
+ * Código que recibe el huésped. Sirve también de "llave" para ver su reserva,
+ * así que no debe poder adivinarse: 6 caracteres al azar de un alfabeto de 31
+ * (sin 0/O ni 1/I/L, para poder dictarlo por teléfono) dan ~887 millones de
+ * combinaciones.
+ */
+export function codigoReserva(): string {
+  const alfabeto = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';
+  const bytes = crypto.randomBytes(6);
+  let cod = '';
+  for (let i = 0; i < 6; i++) cod += alfabeto[bytes[i] % alfabeto.length];
+  return `CA-${cod}`;
+}
+
 export function habitaciones(soloActivas = true): Habitacion[] {
   return getDb()
     .prepare(`SELECT * FROM habitaciones ${soloActivas ? 'WHERE activa = 1' : ''} ORDER BY orden, numero`)
@@ -86,7 +100,24 @@ export function imagenesTodas(): Record<number, Imagen[]> {
 
 /* ------------------------- Tarifas ------------------------- */
 
-type Temporada = { id: number; nombre: string; desde: string; hasta: string; tipo_ajuste: string; valor: number; min_noches: number; color: string };
+type Temporada = { id: number; nombre: string; desde: string; hasta: string; tipo_ajuste: string; valor: number; min_noches: number; color: string; anual: number };
+
+/**
+ * ¿La fecha cae dentro de la temporada? Las temporadas anuales se comparan
+ * solo por mes y día, así no hay que volver a cargarlas cada año; también
+ * funcionan si cruzan el año nuevo (ej. 15 dic → 15 mar).
+ */
+export function enTemporada(t: Pick<Temporada, 'desde' | 'hasta' | 'anual'>, fecha: string): boolean {
+  if (!t.anual) return t.desde <= fecha && t.hasta >= fecha;
+  const md = fecha.slice(5), a = t.desde.slice(5), b = t.hasta.slice(5);
+  return a <= b ? md >= a && md <= b : md >= a || md <= b;
+}
+
+/** Temporada vigente para una fecha (si hay varias, manda la más reciente). */
+export function temporadaDe(fecha: string): Temporada | undefined {
+  const todas = getDb().prepare('SELECT * FROM temporadas WHERE activa = 1 ORDER BY id DESC').all() as Temporada[];
+  return todas.find((t) => enTemporada(t, fecha));
+}
 
 /** Tarifa base de la habitación según cuántas personas se alojen. */
 export function tarifaBase(hab: Habitacion, huespedes = 0): number {
@@ -103,9 +134,7 @@ export function precioNoche(hab: Habitacion, fecha: string, huespedes = 0): { pr
     .get(hab.id, fecha) as { precio: number } | undefined;
   if (override) return { precio: override.precio, temporada: 'Tarifa especial' };
 
-  const t = db
-    .prepare('SELECT * FROM temporadas WHERE activa = 1 AND desde <= ? AND hasta >= ? ORDER BY id DESC LIMIT 1')
-    .get(fecha, fecha) as Temporada | undefined;
+  const t = temporadaDe(fecha);
   if (!t) return { precio: base };
   if (t.tipo_ajuste === 'fijo') return { precio: t.valor, temporada: t.nombre };
   return { precio: Math.round(base * (1 + t.valor / 100)), temporada: t.nombre };
@@ -117,7 +146,7 @@ export function temporadasDe(hab: Habitacion, huespedes = 0) {
   const hoyISO = new Date().toISOString().slice(0, 10);
   return (
     getDb()
-      .prepare('SELECT * FROM temporadas WHERE activa = 1 AND hasta >= ? ORDER BY desde')
+      .prepare('SELECT * FROM temporadas WHERE activa = 1 AND (anual = 1 OR hasta >= ?) ORDER BY substr(desde, 6)')
       .all(hoyISO) as Temporada[]
   ).map((t) => ({
     ...t,
@@ -225,7 +254,10 @@ export function crearReserva(data: NuevaReserva): { ok: true; codigo: string; id
 
   const huespedes = (data.adultos || 1) + (data.ninos || 0);
   const cot = cotizar(hab, data.checkin, data.checkout, huespedes);
-  const codigo = codigoReserva();
+  let codigo = codigoReserva();
+  for (let i = 0; i < 5 && getDb().prepare('SELECT 1 FROM reservas WHERE codigo = ?').get(codigo); i++) {
+    codigo = codigoReserva();
+  }
   const info = getDb()
     .prepare(
       `INSERT INTO reservas (codigo, habitacion_id, nombre, apellido, email, telefono, documento, pais,

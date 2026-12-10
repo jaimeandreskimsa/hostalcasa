@@ -27,6 +27,7 @@ export default function Inicio() {
   const fotosDesayuno = medios('desayuno').filter((m) => m.tipo === 'imagen');
   const fotosExterior = medios('exterior').filter((m) => m.tipo === 'imagen');
   const precioMin = Math.min(...habs.map((h) => h.precio_base));
+  const totalHabitaciones = habs.reduce((a, h) => a + (h.unidades || 1), 0);
 
   const galeriaPreview = [...fotosComunes.slice(0, 4), ...fotosDesayuno.slice(0, 2), ...fotosExterior.slice(0, 2)].map(
     (m) => ({ id: m.id, url: m.url, thumb: m.thumb, poster: m.poster, tipo: m.tipo, categoria: m.categoria, alt: m.alt, titulo: m.titulo })
@@ -70,7 +71,7 @@ export default function Inicio() {
               </div>
             )}
             <div className="vidrio absolute -left-4 top-10 hidden rounded-2xl px-5 py-4 shadow-[var(--sombra-media)] sm:block flotar">
-              <p className="font-display text-3xl text-espresso">10</p>
+              <p className="font-display text-3xl text-espresso">{totalHabitaciones}</p>
               <p className="text-[0.7rem] uppercase tracking-[0.14em] text-cafe/60">habitaciones</p>
             </div>
           </div>
@@ -120,7 +121,7 @@ export default function Inicio() {
               </p>
             </div>
             <Link href="/habitaciones" className="btn btn-fantasma text-cafe">
-              Ver las {habs.length} habitaciones
+              Ver todas las habitaciones
             </Link>
           </div>
 

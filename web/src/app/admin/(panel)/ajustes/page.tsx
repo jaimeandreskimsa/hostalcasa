@@ -4,6 +4,7 @@ import FormAccion from '@/components/admin/FormAccion';
 import { getAjustes, getDb } from '@/lib/db';
 import { sesionActual } from '@/lib/auth';
 import { fechaLarga } from '@/lib/fechas';
+import { listarRespaldos } from '@/lib/respaldos';
 import { accionGuardarContenido, accionCrearUsuario, accionCambiarPassword, accionEliminarUsuario, accionProbarCorreo } from '../../acciones';
 
 export const dynamic = 'force-dynamic';
@@ -12,6 +13,7 @@ export default async function Ajustes() {
   const a = getAjustes();
   const sesion = await sesionActual();
   const usuarios = getDb().prepare('SELECT id, email, nombre, rol, creado_en FROM usuarios ORDER BY id').all() as any[];
+  const respaldos = listarRespaldos();
   const bitacora = getDb().prepare('SELECT * FROM bitacora ORDER BY id DESC LIMIT 12').all() as any[];
 
   return (
@@ -134,7 +136,7 @@ export default async function Ajustes() {
               </div>
               <div>
                 <label className="etiqueta" htmlFor="smtp_password">Contraseña</label>
-                <input id="smtp_password" name="smtp_password" type="password" defaultValue={a.smtp_password} className="campo" autoComplete="new-password" />
+                <input id="smtp_password" name="smtp_password" type="password" className="campo" autoComplete="new-password" placeholder={a.smtp_password ? '•••••••• (guardada — escribe solo para cambiarla)' : ''} />
                 <p className="mt-1.5 text-[0.72rem] text-cafe/50">
                   Con Gmail no sirve la contraseña normal: hay que crear una “contraseña de aplicación”.
                 </p>
@@ -230,6 +232,34 @@ export default async function Ajustes() {
               </li>
             ))}
           </ul>
+        </Panel>
+
+        <Panel titulo="Respaldos" className="xl:col-span-2">
+          <div className="grid gap-6 lg:grid-cols-[1.2fr_1fr]">
+            <div>
+              <p className="text-[0.86rem] leading-relaxed text-cafe/70">
+                El sistema guarda solo una copia diaria de todas las reservas, habitaciones y textos, y conserva las
+                últimas 14. Además puedes bajar una copia al computador cuando quieras: conviene hacerlo una vez al mes
+                y guardarla fuera del sistema.
+              </p>
+              <a href="/api/respaldo" className="btn btn-cobre btn-sm mt-5">Descargar respaldo ahora</a>
+            </div>
+            <div>
+              <p className="mb-2 text-[0.7rem] font-bold uppercase tracking-[0.13em] text-cafe/45">Copias guardadas</p>
+              {respaldos.length === 0 ? (
+                <p className="text-sm text-cafe/50">La primera copia se crea al iniciar el sistema.</p>
+              ) : (
+                <ul className="max-h-44 space-y-1 overflow-y-auto text-[0.8rem]">
+                  {respaldos.map((r) => (
+                    <li key={r.nombre} className="flex justify-between rounded-lg bg-crema px-3 py-1.5 text-cafe/75">
+                      <span>{fechaLarga(r.fecha)}</span>
+                      <span className="tabular-nums text-cafe/50">{Math.round(r.bytes / 1024)} KB</span>
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </div>
+          </div>
         </Panel>
 
         <Panel titulo="Actividad reciente" className="xl:col-span-2" sinPadding>

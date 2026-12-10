@@ -26,7 +26,13 @@ export async function GET(req: Request) {
     'Check-in', 'Check-out', 'Noches', 'Adultos', 'Niños', 'Total', 'Pagado', 'Estado pago',
     'Método', 'Estado', 'Origen', 'Creada',
   ];
-  const escapar = (v: unknown) => `"${String(v ?? '').replace(/"/g, '""')}"`;
+  // Los datos los escribe el huésped: si empiezan con = + - @ Excel los trataría
+  // como fórmula. Se antepone un apóstrofo para que queden como texto.
+  const escapar = (v: unknown) => {
+    let s = String(v ?? '');
+    if (typeof v !== 'number' && /^[=+\-@\t\r]/.test(s)) s = `'${s}`;
+    return `"${s.replace(/"/g, '""')}"`;
+  };
   const csv = [
     cabecera.join(';'),
     ...filas.map((f) => Object.values(f).map(escapar).join(';')),

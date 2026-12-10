@@ -11,7 +11,7 @@ import { medios, servicios } from '@/lib/contenido';
 export const dynamic = 'force-dynamic';
 export const metadata: Metadata = {
   title: 'La casa',
-  description: 'Living con estufa a leña, comedor con vista al cerro, mural patagónico y desayuno casero. Así es Hostal Casa Arrayán en Coyhaique.',
+  description: 'Living acogedor, comedor con vista al cerro, mural patagónico y desayuno incluido. Así es Hostal Casa Arrayán en Coyhaique.',
 };
 
 export default function LaCasa() {

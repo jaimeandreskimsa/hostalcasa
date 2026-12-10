@@ -4,7 +4,7 @@ import FormAccion from '@/components/admin/FormAccion';
 import { getDb } from '@/lib/db';
 import { habitaciones } from '@/lib/reservas';
 import { clp } from '@/lib/formato';
-import { fechaLarga, hoy, sumarDias } from '@/lib/fechas';
+import { fechaLarga, fechaSinAnio, hoy, sumarDias } from '@/lib/fechas';
 import {
   accionGuardarTemporada, accionEliminarTemporada, accionTarifaDia,
   accionEliminarTarifaDia, accionBloquear, accionDesbloquear,
@@ -66,6 +66,10 @@ export default function Tarifas() {
                 <input type="checkbox" name="activa" defaultChecked className="h-4 w-4 accent-[#b07d56]" />
                 <span className="text-[0.85rem] text-espresso">Activa</span>
               </label>
+              <label className="flex cursor-pointer items-center gap-2 rounded-xl bg-crema px-4 py-3 sm:col-span-2">
+                <input type="checkbox" name="anual" defaultChecked className="h-4 w-4 accent-[#b07d56]" />
+                <span className="text-[0.85rem] text-espresso">Se repite todos los años <span className="text-cafe/50">(solo importan el día y el mes)</span></span>
+              </label>
             </div>
             <BotonEnviar className="btn btn-cobre btn-sm">Agregar temporada</BotonEnviar>
           </FormAccion>
@@ -82,7 +86,7 @@ export default function Tarifas() {
                       {!t.activa && <span className="ml-2 text-[0.7rem] text-cafe/45">(inactiva)</span>}
                     </p>
                     <p className="text-[0.74rem] text-cafe/55">
-                      {fechaLarga(t.desde)} → {fechaLarga(t.hasta)} ·{' '}
+                      {t.anual ? `Cada año, ${fechaSinAnio(t.desde)} → ${fechaSinAnio(t.hasta)}` : `${fechaLarga(t.desde)} → ${fechaLarga(t.hasta)}`} ·{' '}
                       {t.tipo_ajuste === 'fijo' ? clp(t.valor) : `${t.valor > 0 ? '+' : ''}${t.valor}%`}
                       {t.min_noches > 1 && ` · mín. ${t.min_noches} noches`}
                     </p>

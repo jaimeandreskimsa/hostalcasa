@@ -20,6 +20,7 @@ export default async function Reservas({ searchParams }: { searchParams: Promise
   const estado = sp.estado || '';
   const q = (sp.q || '').trim();
   const filtro = sp.filtro || '';
+  const dia = /^\d{4}-\d{2}-\d{2}$/.test(sp.desde || '') ? sp.desde! : '';
 
   const cond: string[] = [];
   const args: unknown[] = [];
@@ -31,6 +32,8 @@ export default async function Reservas({ searchParams }: { searchParams: Promise
   if (filtro === 'llegadas') { cond.push('r.checkin = ?'); args.push(hoy()); }
   if (filtro === 'salidas') { cond.push('r.checkout = ?'); args.push(hoy()); }
   if (filtro === 'futuras') { cond.push('r.checkout >= ?'); args.push(hoy()); }
+  // Reservas que ocupan habitación ese día (viene del calendario)
+  if (dia) { cond.push('r.checkin <= ? AND r.checkout > ?'); args.push(dia, dia); }
 
   const lista = getDb()
     .prepare(
@@ -46,7 +49,7 @@ export default async function Reservas({ searchParams }: { searchParams: Promise
     <>
       <Encabezado
         titulo="Reservas"
-        bajada={`${lista.length} ${lista.length === 1 ? 'reserva' : 'reservas'} · ${clp(total)} en valor confirmado`}
+        bajada={`${lista.length} ${lista.length === 1 ? 'reserva' : 'reservas'}${dia ? ` alojadas el ${fechaDiaMes(dia)}` : ''} · ${clp(total)} en valor confirmado`}
         accion={<Link href="/admin/reservas/nueva" className="btn btn-cobre btn-sm">+ Nueva reserva</Link>}
       />
 

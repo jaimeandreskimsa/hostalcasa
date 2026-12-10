@@ -13,17 +13,17 @@ const sans = Manrope({ subsets: ['latin'], variable: '--fuente-sans', display: '
 const script = Yellowtail({ subsets: ['latin'], variable: '--fuente-script', weight: '400', display: 'swap' });
 
 export const metadata: Metadata = {
-  metadataBase: new URL('https://hostalcasaarrayan.cl'),
+  metadataBase: new URL(process.env.SITIO_URL || 'https://hostalcasaarrayan.cl'),
   title: 'Hostal Casa Arrayán · Coyhaique, Patagonia',
   description:
-    'El calor del sur en Coyhaique. Habitaciones con baño privado, desayuno casero y living con estufa a leña, a pasos del centro y de la Carretera Austral.',
+    'El calor del sur en Coyhaique. Habitaciones con baño privado, desayuno incluido y calefacción central, a pasos del centro y de la Carretera Austral.',
   keywords: ['hostal Coyhaique', 'alojamiento Patagonia', 'Casa Arrayán', 'Aysén', 'Carretera Austral', 'hospedaje Coyhaique'],
   openGraph: {
     type: 'website',
     locale: 'es_CL',
     siteName: 'Hostal Casa Arrayán',
     title: 'Hostal Casa Arrayán · El calor del sur',
-    description: 'Hostal familiar en Coyhaique, Patagonia chilena. Desayuno casero, baño privado y calidez sureña.',
+    description: 'Hostal familiar en Coyhaique, Patagonia chilena. Desayuno incluido, baño privado y calidez sureña.',
   },
 };
 

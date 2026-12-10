@@ -1,8 +1,9 @@
 import { NextResponse } from 'next/server';
-import { crearReserva, habitacionPorSlug, reservaPorCodigo } from '@/lib/reservas';
-import { esValida } from '@/lib/fechas';
+import { crearReserva, habitacionPorSlug, reservaPorCodigo, temporadaDe } from '@/lib/reservas';
+import { esValida, hoy, noches, sumarDias } from '@/lib/fechas';
+import { permitir, ipDe } from '@/lib/limite';
 import { getAjustes } from '@/lib/db';
-import { avisarNuevaReserva } from '@/lib/avisos';
+import { avisarNuevaReserva, confirmarAlHuesped } from '@/lib/avisos';
 
 export const dynamic = 'force-dynamic';
 
@@ -19,27 +20,58 @@ export async function POST(req: Request) {
     return NextResponse.json({ ok: false, error: 'Datos inválidos' }, { status: 400 });
   }
 
+  const error = (msg: string, status = 400) => NextResponse.json({ ok: false, error: msg }, { status });
+
+  // Trampa anti-bots: el campo "web" está oculto, una persona nunca lo llena
+  if (datos.web) return NextResponse.json({ ok: true, codigo: 'CA-000000', id: 0 });
+
+  // Máximo 6 solicitudes por hora desde una misma conexión
+  const limite = permitir(`reservar:${ipDe(req.headers)}`, 6, 60 * 60 * 1000);
+  if (!limite.ok) return error('Recibimos varias solicitudes seguidas. Escríbenos por WhatsApp y te ayudamos.', 429);
+
   const hab = habitacionPorSlug(String(datos.habitacion || ''));
-  if (!hab || !hab.activa) return NextResponse.json({ ok: false, error: 'Habitación no disponible' }, { status: 400 });
-  if (!esValida(datos.checkin) || !esValida(datos.checkout))
-    return NextResponse.json({ ok: false, error: 'Fechas inválidas' }, { status: 400 });
-  if (!datos.nombre?.trim()) return NextResponse.json({ ok: false, error: 'Falta tu nombre' }, { status: 400 });
-  if (!datos.email?.trim() && !datos.telefono?.trim())
-    return NextResponse.json({ ok: false, error: 'Deja un correo o teléfono de contacto' }, { status: 400 });
+  if (!hab || !hab.activa) return error('Habitación no disponible');
+  if (!esValida(datos.checkin) || !esValida(datos.checkout)) return error('Fechas inválidas');
+
+  const n = noches(datos.checkin, datos.checkout);
+  if (n < 1) return error('La salida debe ser posterior a la llegada.');
+  if (datos.checkin < hoy()) return error('La fecha de llegada ya pasó.');
+  const maxDias = Number(a.max_anticipacion_dias) || 365;
+  if (datos.checkin > sumarDias(hoy(), maxDias)) return error(`Solo tomamos reservas con hasta ${maxDias} días de anticipación.`);
+  if (n > 60) return error('Para estadías de más de 60 noches escríbenos directamente.');
+  const minNoches = Number(a.min_noches) || 1;
+  if (n < minNoches) return error(`La estadía mínima es de ${minNoches} noches.`);
+  const temporada = temporadaDe(datos.checkin);
+  if (temporada && temporada.min_noches > n)
+    return error(`En ${temporada.nombre.toLowerCase()} la estadía mínima es de ${temporada.min_noches} noches.`);
+
+  const adultos = Math.max(1, Number(datos.adultos) || 1);
+  const ninos = Math.max(0, Number(datos.ninos) || 0);
+  if (adultos + ninos > hab.capacidad)
+    return error(`Esta habitación admite hasta ${hab.capacidad} ${hab.capacidad === 1 ? 'persona' : 'personas'}.`);
+
+  const nombre = String(datos.nombre || '').trim();
+  const email = String(datos.email || '').trim();
+  const telefono = String(datos.telefono || '').trim();
+  if (!nombre) return error('Falta tu nombre');
+  if (!email && !telefono) return error('Deja un correo o teléfono de contacto');
+  if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return error('El correo no parece válido.');
+  if (nombre.length > 80 || email.length > 120 || telefono.length > 40 || String(datos.notas || '').length > 1500)
+    return error('Alguno de los datos es demasiado largo.');
 
   const res = crearReserva({
     habitacion_id: hab.id,
-    nombre: datos.nombre.trim(),
-    apellido: (datos.apellido || '').trim(),
-    email: (datos.email || '').trim(),
-    telefono: (datos.telefono || '').trim(),
-    documento: (datos.documento || '').trim(),
-    pais: (datos.pais || 'Chile').trim(),
+    nombre,
+    apellido: String(datos.apellido || '').trim().slice(0, 80),
+    email,
+    telefono,
+    documento: String(datos.documento || '').trim().slice(0, 40),
+    pais: String(datos.pais || 'Chile').trim().slice(0, 60),
     checkin: datos.checkin,
     checkout: datos.checkout,
-    adultos: Math.max(1, Number(datos.adultos) || 1),
-    ninos: Math.max(0, Number(datos.ninos) || 0),
-    notas: (datos.notas || '').trim(),
+    adultos,
+    ninos,
+    notas: String(datos.notas || '').trim(),
     origen: 'web',
   });
 
@@ -49,7 +81,7 @@ export async function POST(req: Request) {
   // No debe retrasar ni romper la respuesta al huésped.
   const guardada = reservaPorCodigo(res.codigo);
   if (guardada) {
-    void avisarNuevaReserva({
+    const aviso = {
       codigo: guardada.codigo,
       nombre: guardada.nombre,
       apellido: guardada.apellido,
@@ -64,7 +96,9 @@ export async function POST(req: Request) {
       total: guardada.total,
       notas: guardada.notas,
       origen: guardada.origen,
-    });
+    };
+    void avisarNuevaReserva(aviso);
+    void confirmarAlHuesped(aviso);
   }
 
   return NextResponse.json(res);

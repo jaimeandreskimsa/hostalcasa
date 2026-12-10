@@ -2,6 +2,8 @@
 
 import { revalidatePath } from 'next/cache';
 import { redirect } from 'next/navigation';
+import { headers } from 'next/headers';
+import { permitir, limpiar, ipDe } from '@/lib/limite';
 import { getDb, setAjustes, log } from '@/lib/db';
 import { iniciarSesion, cerrarSesion, requireSesion, hashPassword } from '@/lib/auth';
 import { crearReserva, estaDisponible, habitacion, cotizar } from '@/lib/reservas';
@@ -24,8 +26,21 @@ function refrescar(...rutas: string[]) {
 /* =============================== Sesión =============================== */
 
 export async function accionEntrar(_prev: Estado, fd: FormData): Promise<Estado> {
-  const u = await iniciarSesion(s(fd, 'email'), String(fd.get('password') ?? ''));
+  const email = s(fd, 'email').toLowerCase();
+  const ip = ipDe(await headers());
+  // 8 intentos cada 15 minutos por IP, y 8 por cuenta: frena la fuerza bruta
+  const porIp = permitir(`login:ip:${ip}`, 8, 15 * 60 * 1000);
+  const porCuenta = permitir(`login:cuenta:${email}`, 8, 15 * 60 * 1000);
+  if (!porIp.ok || !porCuenta.ok) {
+    const min = Math.ceil(Math.max(porIp.esperaSeg, porCuenta.esperaSeg) / 60);
+    log(email, 'Login bloqueado por demasiados intentos', ip);
+    return { error: `Demasiados intentos. Espera ${min} ${min === 1 ? 'minuto' : 'minutos'} y vuelve a probar.` };
+  }
+
+  const u = await iniciarSesion(email, String(fd.get('password') ?? ''));
   if (!u) return { error: 'Correo o contraseña incorrectos.' };
+  limpiar(`login:ip:${ip}`);
+  limpiar(`login:cuenta:${email}`);
   log(u.email, 'Inició sesión');
   redirect('/admin');
 }
@@ -285,20 +300,21 @@ export async function accionGuardarTemporada(_prev: Estado, fd: FormData): Promi
     min_noches: Math.max(1, n(fd, 'min_noches')),
     color: s(fd, 'color') || '#b07d56',
     activa: b(fd, 'activa'),
+    anual: b(fd, 'anual'),
   };
   if (!datos.nombre || !datos.desde || !datos.hasta) return { error: 'Completa nombre y fechas.' };
-  if (datos.hasta < datos.desde) return { error: 'La fecha final debe ser posterior a la inicial.' };
+  if (!datos.anual && datos.hasta < datos.desde) return { error: 'La fecha final debe ser posterior a la inicial.' };
 
   const db = getDb();
   if (id) {
     db.prepare(
       `UPDATE temporadas SET nombre=@nombre, desde=@desde, hasta=@hasta, tipo_ajuste=@tipo_ajuste,
-        valor=@valor, min_noches=@min_noches, color=@color, activa=@activa WHERE id=@id`
+        valor=@valor, min_noches=@min_noches, color=@color, activa=@activa, anual=@anual WHERE id=@id`
     ).run({ ...datos, id });
   } else {
     db.prepare(
-      `INSERT INTO temporadas (nombre,desde,hasta,tipo_ajuste,valor,min_noches,color,activa)
-       VALUES (@nombre,@desde,@hasta,@tipo_ajuste,@valor,@min_noches,@color,@activa)`
+      `INSERT INTO temporadas (nombre,desde,hasta,tipo_ajuste,valor,min_noches,color,activa,anual)
+       VALUES (@nombre,@desde,@hasta,@tipo_ajuste,@valor,@min_noches,@color,@activa,@anual)`
     ).run(datos);
   }
   refrescar('/admin/tarifas', '/habitaciones', '/reservar');
@@ -427,8 +443,14 @@ export async function accionGuardarContenido(_prev: Estado, fd: FormData): Promi
   for (const [k, v] of fd.entries()) {
     if (typeof v === 'string' && k !== 'seccion') datos[k] = v;
   }
+  // La configuración del servidor de correo solo la toca un administrador
+  if (u.rol !== 'admin' && Object.keys(datos).some((k) => k.startsWith('smtp_') || k.startsWith('notificar_'))) {
+    return { error: 'Solo un administrador puede cambiar la configuración de avisos.' };
+  }
   // Las casillas no marcadas no llegan en el FormData: las forzamos a 0
-  for (const k of ['banner_activo', 'reservas_activas']) {
+  // Campo vacío = conservar la contraseña de correo que ya estaba guardada
+  if ('smtp_password' in datos && !datos.smtp_password) delete datos.smtp_password;
+  for (const k of ['banner_activo', 'reservas_activas', 'notificar_activo']) {
     if (fd.has(`__check_${k}`)) datos[k] = fd.get(k) ? '1' : '0';
     delete datos[`__check_${k}`];
   }
@@ -522,6 +544,7 @@ export async function accionEliminarMensaje(fd: FormData) {
 
 export async function accionCrearUsuario(_prev: Estado, fd: FormData): Promise<Estado> {
   const u = await requireSesion();
+  if (u.rol !== 'admin') return { error: 'Solo un administrador puede crear usuarios.' };
   const email = s(fd, 'email').toLowerCase();
   const pass = String(fd.get('password') ?? '');
   if (!email || pass.length < 8) return { error: 'Correo válido y contraseña de al menos 8 caracteres.' };
@@ -542,7 +565,10 @@ export async function accionCambiarPassword(_prev: Estado, fd: FormData): Promis
   const rep = String(fd.get('password2') ?? '');
   if (pass.length < 8) return { error: 'La contraseña debe tener al menos 8 caracteres.' };
   if (pass !== rep) return { error: 'Las contraseñas no coinciden.' };
-  getDb().prepare('UPDATE usuarios SET password_hash=? WHERE id=?').run(hashPassword(pass), n(fd, 'id') || u.id);
+  // Cada persona cambia solo su propia contraseña; un administrador puede cambiar la de otros
+  const objetivo = n(fd, 'id') || u.id;
+  if (objetivo !== u.id && u.rol !== 'admin') return { error: 'No puedes cambiar la contraseña de otra cuenta.' };
+  getDb().prepare('UPDATE usuarios SET password_hash=? WHERE id=?').run(hashPassword(pass), objetivo);
   log(u.email, 'Cambió una contraseña');
   refrescar('/admin/ajustes');
   return { ok: true, mensaje: 'Contraseña actualizada.' };
@@ -551,6 +577,7 @@ export async function accionCambiarPassword(_prev: Estado, fd: FormData): Promis
 export async function accionEliminarUsuario(fd: FormData) {
   const u = await requireSesion();
   const id = n(fd, 'id');
+  if (u.rol !== 'admin') return;
   const total = (getDb().prepare('SELECT COUNT(*) c FROM usuarios').get() as { c: number }).c;
   if (total <= 1 || id === u.id) return;
   getDb().prepare('DELETE FROM usuarios WHERE id=?').run(id);
@@ -563,6 +590,7 @@ export async function accionEliminarUsuario(fd: FormData) {
 
 export async function accionProbarCorreo(_prev: Estado, fd: FormData): Promise<Estado> {
   const u = await requireSesion();
+  if (u.rol !== 'admin') return { error: 'Solo un administrador puede probar el correo.' };
   const destino = s(fd, 'destino') || u.email;
   const r = await enviarPrueba(destino);
   if (!r.ok) return { error: r.error || 'No se pudo enviar el correo de prueba.' };

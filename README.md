@@ -1,141 +1,104 @@
 # Hostal Casa Arrayán — sitio web + sistema de reservas
 
-Sitio público y panel de administración para el Hostal Casa Arrayán (Almirante Simpson 717, Coyhaique, Aysén).
+Sitio público y panel de administración del Hostal Casa Arrayán
+(Almirante Simpson 717, Coyhaique, Aysén).
+
+**En producción:** <https://web-production-495e28.up.railway.app> · panel en `/admin`
 
 ```
 Hostal Casa Arrayan/
-├── HOSTAL CASA ARRAYÁN/     ← material original, intacto (1,5 GB)
-├── scripts/optimize_media.py← script que comprimió fotos y videos
-├── web/                     ← la aplicación
-│   ├── data/arrayan.db      ← base de datos SQLite (reservas, habitaciones, textos…)
-│   ├── public/media/        ← fotos y videos optimizados (88 MB)
-│   ├── public/uploads/      ← lo que subas desde el panel
-│   └── src/
-└── README.md
+├── HOSTAL CASA ARRAYÁN/     ← material original (no se versiona)
+├── media-descartados/       ← videos sacados del sitio (no se versiona)
+├── scripts/                 ← compresión de fotos y videos
+└── web/                     ← la aplicación (Next.js)
+    ├── data/                ← base de datos local (no se versiona)
+    ├── public/media/        ← fotos y videos optimizados
+    └── src/
 ```
 
-## Cómo levantarlo
+## Desarrollo local
 
 ```bash
-cd web && npm install && npm run dev
+cd web && npm install && ADMIN_PASS='elige-una' npm run seed && npm run dev
 ```
 
-Sitio: <http://localhost:3000> · Panel: <http://localhost:3000/admin>
+El seed crea el usuario administrador solo si la base está vacía. Si no se pasa
+`ADMIN_PASS` genera una contraseña al azar y la muestra una única vez.
 
-(Si el puerto 3000 está ocupado, Next toma el siguiente libre y lo indica en la consola.
-Para fijar otro: `PORT=3100 npm run dev`.)
+## Cómo funciona el alojamiento
 
-**Acceso al panel.** El usuario se crea la primera vez que corres `npm run seed`.
-Elige tú la contraseña:
+El hostal vende por **tipo de habitación**, y cada tipo tiene una cantidad de
+unidades (hoy: 6 matrimoniales, 2 twin, 1 individual, 1 triple). Un tipo admite
+tantas reservas simultáneas como unidades tenga; los bloqueos por mantenimiento
+también consumen una unidad.
 
-```bash
-cd web && ADMIN_PASS='la-que-tu-quieras' npm run seed
-```
+**Precio por noche**, en este orden:
 
-Si no pasas `ADMIN_PASS`, el script genera una al azar y la imprime al terminar.
-Después puedes cambiarla desde *Ajustes → Mi cuenta*. La contraseña nunca queda
-escrita en el código ni en este repositorio.
-
-Para producción:
-
-```bash
-cd web && npm run build && npm start
-```
-
-Antes de publicar, copia `web/.env.example` a `web/.env.local` y pon un `SESSION_SECRET`
-largo y aleatorio (si no, las sesiones del panel se pueden falsificar).
-
-## Compresión de material
-
-| | Antes | Después |
-|---|---|---|
-| Fotos y videos | **1,5 GB** | **88 MB** (−94%) |
-| Fotos | JPG hasta 8 MB | WebP ≤1800 px + miniatura de 900 px |
-| Videos | MP4 hasta 216 MB | MP4 H.264 720p/1280p, CRF 30 + póster WebP |
-
-El original no se tocó. Para reprocesar: `python3 scripts/optimize_media.py`.
-
-## Sitio público
-
-- **Portada** con video aéreo de fondo, buscador de disponibilidad, habitaciones destacadas, servicios, desayuno, galería, panoramas de la Patagonia, mapa y contacto.
-- **Habitaciones**: listado y ficha con galería, comodidades y tarifa.
-- **Reservar**: busca por fechas y huéspedes, muestra solo lo realmente disponible con el total calculado noche a noche, y registra la solicitud.
-- **Confirmación** con código (ej. `CA-LV5377`); el huésped puede volver a `/reserva/CÓDIGO` cuando quiera.
-- **Galería** con filtros y visor a pantalla completa (fotos y videos).
-- **La casa**, **Patagonia**, **Contacto** (formulario que llega al panel) y **Políticas**.
-- Botón flotante de WhatsApp, datos estructurados para Google, `sitemap.xml` y `robots.txt`.
+1. Precio especial cargado para ese tipo y ese día.
+2. Temporada activa que contenga la fecha (porcentaje o precio fijo). Las
+   temporadas pueden marcarse como **anuales**: se comparan solo por día y mes.
+3. Tarifa base — o la tarifa de **una sola persona**, si el tipo la tiene y
+   se reserva para un huésped.
 
 ## Panel de administración
 
 | Sección | Qué permite |
 |---|---|
-| **Resumen** | Ocupación de hoy, llegadas y salidas, reservas por confirmar, ingresos del mes, gráfico de 3 semanas |
-| **Reservas** | Listar y filtrar, crear a mano (teléfono, WhatsApp, mostrador), editar todo, cambiar estado (pendiente → confirmada → check-in → check-out, cancelada, no show), registrar pagos y abonos, notas internas, eliminar |
-| **Calendario** | Planilla habitaciones × días del mes, con colores por estado; clic para abrir o crear |
-| **Huéspedes** | Fichero automático con historial, noches, gasto total y quiénes han vuelto |
-| **Mensajes** | Bandeja del formulario de contacto, con leído/no leído |
-| **Habitaciones** | Crear, editar, ocultar y eliminar; precios, capacidad, camas, m², comodidades, orden, destacada; subir fotos (se convierten solas a WebP), ordenarlas, elegir portada y borrarlas |
-| **Tarifas y bloqueos** | Temporadas con % o precio fijo, precios especiales por rango de fechas, y bloqueo de habitaciones por mantenimiento |
-| **Fotos y videos** | Subir y administrar el material de portada, espacios comunes, desayuno, exterior y alrededores; mostrar/ocultar, reordenar, recategorizar |
-| **Contenido** | Todos los textos del sitio, servicios, reseñas de huéspedes y panoramas de la Patagonia |
-| **Reportes** | Ingresos por mes, ocupación anual, ticket promedio, rendimiento por habitación, canal de venta y exportación a CSV |
-| **Ajustes** | Contacto, horarios, SEO, aviso destacado, usuarios del panel y bitácora de actividad |
+| Resumen | Ocupación del día, llegadas y salidas, pendientes, ingresos del mes |
+| Reservas | Crear, editar, cambiar estado, registrar pagos y abonos, notas internas |
+| Calendario | Habitaciones tomadas por tipo y por día (ej. 3/6) |
+| Huéspedes | Historial, noches, gasto y recurrentes |
+| Mensajes | Bandeja del formulario de contacto |
+| Habitaciones | Tipos, cantidad de unidades, precios, fotos (se convierten a WebP) |
+| Tarifas y bloqueos | Temporadas, precios por fecha, bloqueos |
+| Fotos y videos | Material de portada, galería y secciones |
+| Contenido | Textos, cinta de la portada, servicios, reseñas, panoramas |
+| Reportes | Ingresos, ocupación, rendimiento por tipo, exportación CSV |
+| Ajustes | Contacto, horarios, avisos por correo, usuarios, respaldos, bitácora |
 
-## Cómo se calcula el precio
+Roles: **admin** (todo) y **recepción** (operación diaria; no gestiona usuarios,
+correo ni respaldos).
 
-1. ¿Hay **precio especial** para esa habitación y ese día? Se usa ese.
-2. Si no, ¿la fecha cae dentro de una **temporada activa**? Se aplica su % o precio fijo.
-3. Si no, la **tarifa base** de la habitación.
+## Producción (Railway)
 
-Se calcula noche a noche, así que una estadía puede cruzar temporadas sin problema.
-Una habitación se considera ocupada si tiene una reserva pendiente, confirmada o en curso
-que se solape con las fechas, o un bloqueo manual.
-
-## Cosas que conviene revisar
-
-- **Habitación 3 (Triple Patagonia)** quedó creada pero **oculta**, porque su carpeta no traía
-  fotos. Súbelas en *Habitaciones → Triple Patagonia* y marca "visible".
-- Las **temporadas** cargadas (alta 15 dic–15 mar +20%, baja jun–ago −10%) son un punto de
-  partida: ajústalas en *Tarifas*.
-- Los **nombres de las habitaciones** (Arrayán, Coigüe, Ñire, Lenga…) los propuse a partir del
-  tipo de cada una; cámbialos si tienen otros.
-- Las **reseñas** están vacías a propósito: carga las reales de Booking o Google en
-  *Contenido → Reseñas*. La sección solo aparece en la portada si hay al menos una.
-- El **teléfono, correo y coordenadas** salieron de tus fichas públicas; confírmalos en *Ajustes*.
-
-## Puesta en producción (Railway)
-
-El sitio está desplegado en Railway: <https://web-production-495e28.up.railway.app>
-
-Proyecto `hostal-casa-arrayan`, servicio `web`, con un **volumen de 5 GB montado en `/data`**.
-Ahí viven la base de datos y las fotos que se suben desde el panel, así que sobreviven
-a cada redespliegue (probado: una reserva creada antes de redesplegar seguía ahí después).
-
-Variables configuradas en el servicio:
+Proyecto `hostal-casa-arrayan`, servicio `web`, volumen de 5 GB montado en `/data`
+con la base de datos, las fotos subidas desde el panel y los respaldos.
 
 | Variable | Para qué |
 |---|---|
-| `DATA_DIR=/data` | Apunta la base de datos y las subidas al volumen |
+| `DATA_DIR=/data` | Apunta todo lo persistente al volumen |
 | `SESSION_SECRET` | Firma las sesiones del panel |
-| `ADMIN_PASS` / `ADMIN_EMAIL` | Usuario que crea el seed la primera vez |
-| `NODE_ENV=production` | |
+| `SITIO_URL` | URL pública: sitemap, imagen para compartir y enlaces de los correos |
+| `ADMIN_EMAIL` / `ADMIN_PASS` | Solo se usan al crear el primer usuario |
+| `SMTP_PASSWORD` | Opcional: contraseña del correo (alternativa a guardarla en el panel) |
 
-Para desplegar cambios:
+Desplegar cambios:
 
 ```bash
 cd web && railway up --service web
 ```
 
-El arranque corre `node scripts/seed.mjs && npm start`. El seed es idempotente: crea el
-contenido si la base está vacía y no toca nada si ya existe.
+`npm start` corre primero el seed (idempotente: aplica columnas nuevas y no toca
+datos existentes) y después la app, así que el arranque no depende de
+`railway.json`. El chequeo de salud es `/api/salud`.
 
-**Respaldo en producción**: todo lo que importa está en el volumen. Se puede bajar con
-`railway volume files` o abrir con `railway volume browse`.
+Al cambiar de dominio hay que actualizar `SITIO_URL`.
 
-## Detalles técnicos
+### Respaldos
 
-Next.js 15 (App Router) · React 19 · Tailwind CSS 4 · SQLite (better-sqlite3) · sharp.
-Sesiones con cookie firmada (HMAC) y contraseñas con scrypt. Sin servicios externos:
-todo corre en un solo proceso Node y un archivo de base de datos.
+- Automático: una copia diaria de la base en `/data/respaldos`, se conservan 14.
+- Manual: *Ajustes → Respaldos → Descargar respaldo ahora*.
+- El contenido editado en el panel vive en la base, no en este repositorio.
 
-**Respaldo**: basta con copiar `web/data/arrayan.db` y la carpeta `web/public/uploads/`.
+## Seguridad
+
+- Contraseñas con scrypt; sesiones en cookie firmada, validadas contra la base
+  en cada visita (un usuario eliminado pierde el acceso al instante).
+- Límite de intentos en el login y en los formularios públicos.
+- Cabeceras de seguridad (HSTS, nosniff, anti-iframe) y panel sin indexar.
+- Ningún secreto en el código: todo sale del entorno o del volumen.
+
+## Stack
+
+Next.js 15 · React 19 · Tailwind CSS 4 · SQLite (better-sqlite3) · sharp · nodemailer.
+Un solo proceso Node y un archivo de base de datos.

@@ -16,7 +16,7 @@ db.exec(sql);
 
 // CREATE TABLE IF NOT EXISTS no toca las tablas que ya existen: las columnas
 // nuevas hay que agregarlas a mano. Debe coincidir con migrar() en db.ts.
-for (const [tabla, columna, tipo] of [['habitaciones', 'precio_single', 'INTEGER NOT NULL DEFAULT 0'], ['habitaciones', 'unidades', 'INTEGER NOT NULL DEFAULT 1']]) {
+for (const [tabla, columna, tipo] of [['habitaciones', 'precio_single', 'INTEGER NOT NULL DEFAULT 0'], ['habitaciones', 'unidades', 'INTEGER NOT NULL DEFAULT 1'], ['temporadas', 'anual', 'INTEGER DEFAULT 0']]) {
   const cols = db.prepare(`PRAGMA table_info(${tabla})`).all().map((c) => c.name);
   if (!cols.includes(columna)) {
     db.exec(`ALTER TABLE ${tabla} ADD COLUMN ${columna} ${tipo}`);
@@ -35,10 +35,12 @@ const manifest = JSON.parse(fs.readFileSync(path.join(raiz, 'public', 'media', '
 const ADMIN_EMAIL = process.env.ADMIN_EMAIL || 'admin@hostalcasaarrayan.cl';
 // Sin ADMIN_PASS se genera una al azar y se imprime al final. Nunca se escribe en el código.
 const ADMIN_PASS = process.env.ADMIN_PASS || crypto.randomBytes(9).toString('base64url');
-if (!db.prepare('SELECT 1 FROM usuarios WHERE email = ?').get(ADMIN_EMAIL)) {
+let adminCreado = false;
+if ((db.prepare('SELECT COUNT(*) c FROM usuarios').get()).c === 0) {
   db.prepare('INSERT INTO usuarios (email, password_hash, nombre, rol) VALUES (?,?,?,?)').run(
     ADMIN_EMAIL, hash(ADMIN_PASS), 'Administración', 'admin'
   );
+  adminCreado = true;
   console.log('→ usuario admin creado');
 }
 
@@ -239,14 +241,19 @@ if ((db.prepare('SELECT COUNT(*) c FROM atracciones').get()).c === 0) {
 
 /* ------------------------------- Temporadas ------------------------------- */
 if ((db.prepare('SELECT COUNT(*) c FROM temporadas').get()).c === 0) {
-  const t = db.prepare('INSERT INTO temporadas (nombre, desde, hasta, tipo_ajuste, valor, min_noches, color, activa) VALUES (?,?,?,?,?,?,?,1)');
+  const t = db.prepare('INSERT INTO temporadas (nombre, desde, hasta, tipo_ajuste, valor, min_noches, color, activa, anual) VALUES (?,?,?,?,?,?,?,1,1)');
   const y = new Date().getFullYear();
-  t.run('Temporada alta (enero a marzo)', `${y + 1}-01-01`, `${y + 1}-03-31`, 'porcentaje', 20, 2, '#c96a3f');
+  t.run('Temporada alta (enero a marzo)', `${y + 1}-01-01`, `${y + 1}-03-31`, 'porcentaje', 20, 1, '#c96a3f');
   t.run('Temporada baja (invierno)', `${y}-06-01`, `${y}-08-31`, 'porcentaje', -10, 1, '#2f4b5c');
   console.log('→ temporadas cargadas');
 }
 
-console.log('\nListo. Entra al panel con:');
-console.log('  correo:      ' + ADMIN_EMAIL);
-console.log('  contraseña:  ' + ADMIN_PASS);
+if (adminCreado) {
+  console.log('\nUsuario inicial creado. Entra al panel con:');
+  console.log('  correo:      ' + ADMIN_EMAIL);
+  console.log('  contraseña:  ' + (process.env.ADMIN_PASS ? '(la definida en ADMIN_PASS)' : ADMIN_PASS));
+  console.log('Cámbiala apenas entres, en Ajustes → Mi cuenta.');
+} else {
+  console.log('Base de datos al día.');
+}
 db.close();

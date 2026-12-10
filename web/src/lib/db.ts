@@ -107,7 +107,8 @@ function init(db: Database.Database) {
       valor INTEGER NOT NULL DEFAULT 0,
       min_noches INTEGER DEFAULT 1,
       color TEXT DEFAULT '#B07D56',
-      activa INTEGER DEFAULT 1
+      activa INTEGER DEFAULT 1,
+      anual INTEGER DEFAULT 0
     );
 
     CREATE TABLE IF NOT EXISTS tarifas_dia (
@@ -191,6 +192,7 @@ function migrar(db: Database.Database) {
   const faltantes: [string, string, string][] = [
     ['habitaciones', 'precio_single', 'INTEGER NOT NULL DEFAULT 0'],
     ['habitaciones', 'unidades', 'INTEGER NOT NULL DEFAULT 1'],
+    ['temporadas', 'anual', 'INTEGER DEFAULT 0'],
   ];
   for (const [tabla, col, tipo] of faltantes) {
     if (!columnas(tabla).includes(col)) db.exec(`ALTER TABLE ${tabla} ADD COLUMN ${col} ${tipo}`);

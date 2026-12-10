@@ -162,6 +162,7 @@ export default function Galeria({
           </div>
 
           <button
+            autoFocus
             onClick={cerrar}
             aria-label="Cerrar"
             className="absolute right-4 top-4 grid h-11 w-11 place-items-center rounded-full bg-espresso/60 text-crema/80 backdrop-blur-md transition-colors hover:bg-espresso/90 hover:text-white"

@@ -9,7 +9,7 @@ import { Kicker } from '@/components/ui/Titulo';
 import { habitacionPorSlug, imagenesDe, habitaciones, imagenesTodas, temporadasDe } from '@/lib/reservas';
 import { getAjustes } from '@/lib/db';
 import { clp } from '@/lib/formato';
-import { fechaLarga } from '@/lib/fechas';
+import { fechaLarga, fechaSinAnio } from '@/lib/fechas';
 import TarjetaHabitacion from '@/components/sitio/TarjetaHabitacion';
 
 export const dynamic = 'force-dynamic';
@@ -131,7 +131,7 @@ export default async function DetalleHabitacion({ params }: { params: Promise<{ 
                           <span className="text-cafe/70">
                             {t.nombre}
                             <span className="block text-[0.72rem] text-cafe/45">
-                              {fechaLarga(t.desde)} — {fechaLarga(t.hasta)}
+                              {t.anual ? `${fechaSinAnio(t.desde)} — ${fechaSinAnio(t.hasta)}` : `${fechaLarga(t.desde)} — ${fechaLarga(t.hasta)}`}
                               {t.min_noches > 1 && ` · mín. ${t.min_noches} noches`}
                             </span>
                           </span>
