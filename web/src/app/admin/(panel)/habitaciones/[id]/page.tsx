@@ -24,7 +24,7 @@ export default async function EditarHabitacion({ params }: { params: Promise<{ i
     <>
       <Encabezado
         titulo={h.nombre}
-        bajada={`Habitación n.º ${h.numero} · ${h.tipo} · ${clp(h.precio_base)} por noche`}
+        bajada={`${h.tipo} · ${h.unidades} ${h.unidades === 1 ? 'habitación' : 'habitaciones'} · ${clp(h.precio_base)} por noche`}
         accion={
           <div className="flex gap-2">
             <Link href={`/habitaciones/${h.slug}`} target="_blank" className="btn btn-fantasma btn-sm text-cafe">Ver en el sitio</Link>

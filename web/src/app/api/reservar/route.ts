@@ -1,7 +1,8 @@
 import { NextResponse } from 'next/server';
-import { crearReserva, habitacionPorSlug } from '@/lib/reservas';
+import { crearReserva, habitacionPorSlug, reservaPorCodigo } from '@/lib/reservas';
 import { esValida } from '@/lib/fechas';
 import { getAjustes } from '@/lib/db';
+import { avisarNuevaReserva } from '@/lib/avisos';
 
 export const dynamic = 'force-dynamic';
 
@@ -43,5 +44,28 @@ export async function POST(req: Request) {
   });
 
   if (!res.ok) return NextResponse.json(res, { status: 409 });
+
+  // Se leen los datos ya guardados para que el aviso lleve el total real.
+  // No debe retrasar ni romper la respuesta al huésped.
+  const guardada = reservaPorCodigo(res.codigo);
+  if (guardada) {
+    void avisarNuevaReserva({
+      codigo: guardada.codigo,
+      nombre: guardada.nombre,
+      apellido: guardada.apellido,
+      email: guardada.email,
+      telefono: guardada.telefono,
+      habitacion: guardada.habitacion_nombre || hab.nombre,
+      checkin: guardada.checkin,
+      checkout: guardada.checkout,
+      noches: guardada.noches,
+      adultos: guardada.adultos,
+      ninos: guardada.ninos,
+      total: guardada.total,
+      notas: guardada.notas,
+      origen: guardada.origen,
+    });
+  }
+
   return NextResponse.json(res);
 }

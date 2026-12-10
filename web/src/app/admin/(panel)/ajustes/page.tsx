@@ -4,7 +4,7 @@ import FormAccion from '@/components/admin/FormAccion';
 import { getAjustes, getDb } from '@/lib/db';
 import { sesionActual } from '@/lib/auth';
 import { fechaLarga } from '@/lib/fechas';
-import { accionGuardarContenido, accionCrearUsuario, accionCambiarPassword, accionEliminarUsuario } from '../../acciones';
+import { accionGuardarContenido, accionCrearUsuario, accionCambiarPassword, accionEliminarUsuario, accionProbarCorreo } from '../../acciones';
 
 export const dynamic = 'force-dynamic';
 
@@ -106,6 +106,72 @@ export default async function Ajustes() {
           </div>
           <BotonEnviar className="btn btn-cobre">Guardar ajustes</BotonEnviar>
         </FormAccion>
+
+        <Panel titulo="Avisos de nuevas reservas" className="xl:col-span-2">
+          <div className="grid gap-8 lg:grid-cols-2">
+            <FormAccion accion={accionGuardarContenido} className="space-y-4">
+              <p className="text-[0.84rem] leading-relaxed text-cafe/70">
+                Cada vez que entre una reserva por la web se envía un correo con los datos del huésped.
+                Sirve cualquier casilla: la del hostal, Gmail o la de tu proveedor.
+              </p>
+              <div>
+                <label className="etiqueta" htmlFor="notificar_email">Avisar a este correo</label>
+                <input id="notificar_email" name="notificar_email" type="email" defaultValue={a.notificar_email} className="campo" placeholder={a.contacto_email} />
+              </div>
+              <div className="grid gap-3 sm:grid-cols-[2fr_1fr]">
+                <div>
+                  <label className="etiqueta" htmlFor="smtp_host">Servidor de salida (SMTP)</label>
+                  <input id="smtp_host" name="smtp_host" defaultValue={a.smtp_host} className="campo" placeholder="smtp.gmail.com" />
+                </div>
+                <div>
+                  <label className="etiqueta" htmlFor="smtp_puerto">Puerto</label>
+                  <input id="smtp_puerto" name="smtp_puerto" defaultValue={a.smtp_puerto} className="campo" placeholder="587" />
+                </div>
+              </div>
+              <div>
+                <label className="etiqueta" htmlFor="smtp_usuario">Usuario</label>
+                <input id="smtp_usuario" name="smtp_usuario" defaultValue={a.smtp_usuario} className="campo" autoComplete="off" />
+              </div>
+              <div>
+                <label className="etiqueta" htmlFor="smtp_password">Contraseña</label>
+                <input id="smtp_password" name="smtp_password" type="password" defaultValue={a.smtp_password} className="campo" autoComplete="new-password" />
+                <p className="mt-1.5 text-[0.72rem] text-cafe/50">
+                  Con Gmail no sirve la contraseña normal: hay que crear una “contraseña de aplicación”.
+                </p>
+              </div>
+              <div>
+                <label className="etiqueta" htmlFor="smtp_desde">Remitente (opcional)</label>
+                <input id="smtp_desde" name="smtp_desde" defaultValue={a.smtp_desde} className="campo" placeholder={'"Casa Arrayán" <reservas@hostalcasaarrayan.cl>'} />
+              </div>
+              <input type="hidden" name="__check_notificar_activo" value="1" />
+              <label className="flex cursor-pointer items-center gap-3 rounded-xl bg-crema px-4 py-3">
+                <input type="checkbox" name="notificar_activo" value="1" defaultChecked={a.notificar_activo === '1'} className="h-4 w-4 accent-[#b07d56]" />
+                <span className="text-[0.86rem] text-espresso">Enviar aviso al recibir una reserva</span>
+              </label>
+              <BotonEnviar className="btn btn-cobre btn-sm">Guardar avisos</BotonEnviar>
+            </FormAccion>
+
+            <div>
+              <FormAccion accion={accionProbarCorreo} className="space-y-4">
+                <p className="text-[0.7rem] font-bold uppercase tracking-[0.13em] text-cafe/45">Probar</p>
+                <div>
+                  <label className="etiqueta" htmlFor="destino">Enviar un correo de prueba a</label>
+                  <input id="destino" name="destino" type="email" defaultValue={a.notificar_email || sesion?.email} className="campo" />
+                </div>
+                <BotonEnviar className="btn btn-fantasma btn-sm text-cafe" cargando="Enviando…">Enviar prueba</BotonEnviar>
+                <p className="text-[0.74rem] leading-relaxed text-cafe/55">
+                  Guarda primero la configuración y después envía la prueba. Si no llega, revisa el spam.
+                </p>
+              </FormAccion>
+
+              <div className="mt-6 rounded-xl bg-crema p-4 text-[0.78rem] leading-relaxed text-cafe/70">
+                <strong className="text-espresso">¿Y por WhatsApp?</strong> WhatsApp no deja enviar mensajes
+                automáticos sin una cuenta de WhatsApp Business API (Twilio o Meta), que tiene costo por mensaje
+                y un trámite de verificación. El correo funciona desde hoy y sin costo.
+              </div>
+            </div>
+          </div>
+        </Panel>
 
         <Panel titulo="Mi cuenta">
           <FormAccion accion={accionCambiarPassword}>

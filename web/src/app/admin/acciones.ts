@@ -8,6 +8,7 @@ import { crearReserva, estaDisponible, habitacion, cotizar } from '@/lib/reserva
 import { noches } from '@/lib/fechas';
 import { slugify } from '@/lib/formato';
 import { guardarImagen, guardarVideo, borrarArchivo } from '@/lib/subidas';
+import { enviarPrueba } from '@/lib/avisos';
 
 type Estado = { ok?: boolean; error?: string; mensaje?: string };
 
@@ -154,6 +155,7 @@ export async function accionGuardarHabitacion(_prev: Estado, fd: FormData): Prom
     descripcion: s(fd, 'descripcion'),
     descripcion_corta: s(fd, 'descripcion_corta'),
     capacidad: Math.max(1, n(fd, 'capacidad')),
+    unidades: Math.max(1, n(fd, 'unidades') || 1),
     camas: s(fd, 'camas'),
     metros: n(fd, 'metros'),
     precio_base: n(fd, 'precio_base'),
@@ -171,16 +173,16 @@ export async function accionGuardarHabitacion(_prev: Estado, fd: FormData): Prom
     if (id) {
       db.prepare(
         `UPDATE habitaciones SET numero=@numero, nombre=@nombre, slug=@slug, tipo=@tipo, descripcion=@descripcion,
-          descripcion_corta=@descripcion_corta, capacidad=@capacidad, camas=@camas, metros=@metros,
+          descripcion_corta=@descripcion_corta, capacidad=@capacidad, unidades=@unidades, camas=@camas, metros=@metros,
           precio_base=@precio_base, precio_single=@precio_single, precio_persona_extra=@precio_persona_extra, amenities=@amenities,
           orden=@orden, activa=@activa, destacada=@destacada WHERE id=@id`
       ).run({ ...datos, id });
     } else {
       const info = db
         .prepare(
-          `INSERT INTO habitaciones (numero,nombre,slug,tipo,descripcion,descripcion_corta,capacidad,camas,metros,
+          `INSERT INTO habitaciones (numero,nombre,slug,tipo,descripcion,descripcion_corta,capacidad,unidades,camas,metros,
             precio_base,precio_single,precio_persona_extra,amenities,orden,activa,destacada)
-           VALUES (@numero,@nombre,@slug,@tipo,@descripcion,@descripcion_corta,@capacidad,@camas,@metros,
+           VALUES (@numero,@nombre,@slug,@tipo,@descripcion,@descripcion_corta,@capacidad,@unidades,@camas,@metros,
             @precio_base,@precio_single,@precio_persona_extra,@amenities,@orden,@activa,@destacada)`
         )
         .run(datos);
@@ -554,4 +556,16 @@ export async function accionEliminarUsuario(fd: FormData) {
   getDb().prepare('DELETE FROM usuarios WHERE id=?').run(id);
   log(u.email, 'Eliminó usuario', String(id));
   refrescar('/admin/ajustes');
+}
+
+
+/* ======================= Avisos de reservas ======================= */
+
+export async function accionProbarCorreo(_prev: Estado, fd: FormData): Promise<Estado> {
+  const u = await requireSesion();
+  const destino = s(fd, 'destino') || u.email;
+  const r = await enviarPrueba(destino);
+  if (!r.ok) return { error: r.error || 'No se pudo enviar el correo de prueba.' };
+  log(u.email, 'Envió correo de prueba', destino);
+  return { ok: true, mensaje: `Correo de prueba enviado a ${destino}. Revisa la bandeja y el spam.` };
 }

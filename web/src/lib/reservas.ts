@@ -11,6 +11,7 @@ export type Habitacion = {
   descripcion: string;
   descripcion_corta: string;
   capacidad: number;
+  unidades: number;
   camas: string;
   metros: number;
   precio_base: number;
@@ -139,31 +140,55 @@ export function cotizar(hab: Habitacion, checkin: string, checkout: string, hues
 
 /* ---------------------- Disponibilidad ---------------------- */
 
-export function ocupadasEntre(checkin: string, checkout: string, excluirReserva?: number): Set<number> {
+/**
+ * Cuántas unidades de cada tipo de habitación están tomadas en ese rango.
+ * Cada reserva y cada bloqueo ocupa una unidad, así que un tipo con 6
+ * habitaciones admite 6 reservas simultáneas.
+ */
+export function ocupacionEntre(checkin: string, checkout: string, excluirReserva?: number): Map<number, number> {
   const db = getDb();
   const marcadores = ESTADOS_OCUPAN.map(() => '?').join(',');
   const reservas = db
     .prepare(
-      `SELECT DISTINCT habitacion_id FROM reservas
+      `SELECT habitacion_id, COUNT(*) n FROM reservas
        WHERE habitacion_id IS NOT NULL AND estado IN (${marcadores})
-         AND checkin < ? AND checkout > ? ${excluirReserva ? 'AND id <> ?' : ''}`
+         AND checkin < ? AND checkout > ? ${excluirReserva ? 'AND id <> ?' : ''}
+       GROUP BY habitacion_id`
     )
-    .all(...ESTADOS_OCUPAN, checkout, checkin, ...(excluirReserva ? [excluirReserva] : [])) as { habitacion_id: number }[];
+    .all(...ESTADOS_OCUPAN, checkout, checkin, ...(excluirReserva ? [excluirReserva] : [])) as
+    { habitacion_id: number; n: number }[];
   const bloqueos = db
-    .prepare('SELECT DISTINCT habitacion_id FROM bloqueos WHERE desde < ? AND hasta > ?')
-    .all(checkout, checkin) as { habitacion_id: number }[];
-  return new Set([...reservas, ...bloqueos].map((r) => r.habitacion_id));
+    .prepare('SELECT habitacion_id, COUNT(*) n FROM bloqueos WHERE desde < ? AND hasta > ? GROUP BY habitacion_id')
+    .all(checkout, checkin) as { habitacion_id: number; n: number }[];
+
+  const mapa = new Map<number, number>();
+  for (const r of [...reservas, ...bloqueos]) {
+    mapa.set(r.habitacion_id, (mapa.get(r.habitacion_id) || 0) + r.n);
+  }
+  return mapa;
+}
+
+/** Unidades que quedan libres de un tipo de habitación en ese rango. */
+export function unidadesLibres(hab: Habitacion, checkin: string, checkout: string, excluirReserva?: number): number {
+  const tomadas = ocupacionEntre(checkin, checkout, excluirReserva).get(hab.id) || 0;
+  return Math.max(0, (hab.unidades || 1) - tomadas);
 }
 
 export function disponibles(checkin: string, checkout: string, huespedes = 1) {
-  const ocupadas = ocupadasEntre(checkin, checkout);
+  const ocupacion = ocupacionEntre(checkin, checkout);
   return habitaciones(true)
-    .filter((h) => !ocupadas.has(h.id) && h.capacidad >= huespedes)
-    .map((h) => ({ habitacion: h, cotizacion: cotizar(h, checkin, checkout, huespedes) }));
+    .filter((h) => h.capacidad >= huespedes && (h.unidades || 1) - (ocupacion.get(h.id) || 0) > 0)
+    .map((h) => ({
+      habitacion: h,
+      cotizacion: cotizar(h, checkin, checkout, huespedes),
+      libres: (h.unidades || 1) - (ocupacion.get(h.id) || 0),
+    }));
 }
 
 export function estaDisponible(habitacionId: number, checkin: string, checkout: string, excluirReserva?: number) {
-  return !ocupadasEntre(checkin, checkout, excluirReserva).has(habitacionId);
+  const hab = habitacion(habitacionId);
+  if (!hab) return false;
+  return unidadesLibres(hab, checkin, checkout, excluirReserva) > 0;
 }
 
 /* ------------------------- Reservas ------------------------- */
@@ -196,7 +221,7 @@ export function crearReserva(data: NuevaReserva): { ok: true; codigo: string; id
   const n = noches(data.checkin, data.checkout);
   if (n < 1) return { ok: false, error: 'El check-out debe ser posterior al check-in.' };
   if (!estaDisponible(hab.id, data.checkin, data.checkout))
-    return { ok: false, error: 'Esa habitación ya no está disponible en las fechas elegidas.' };
+    return { ok: false, error: 'No quedan habitaciones de ese tipo en las fechas elegidas.' };
 
   const huespedes = (data.adultos || 1) + (data.ninos || 0);
   const cot = cotizar(hab, data.checkin, data.checkout, huespedes);
@@ -252,11 +277,11 @@ export function reservaPorCodigo(codigo: string): (Reserva & { habitacion_nombre
 export function metricas() {
   const db = getDb();
   const h = hoy();
-  const totalHab = (db.prepare('SELECT COUNT(*) c FROM habitaciones WHERE activa = 1').get() as { c: number }).c || 1;
+  const totalHab = (db.prepare('SELECT COALESCE(SUM(unidades),0) c FROM habitaciones WHERE activa = 1').get() as { c: number }).c || 1;
   const ocupadasHoy = (
     db
       .prepare(
-        `SELECT COUNT(DISTINCT habitacion_id) c FROM reservas
+        `SELECT COUNT(*) c FROM reservas
          WHERE estado IN ('confirmada','checkin') AND checkin <= ? AND checkout > ?`
       )
       .get(h, h) as { c: number }
@@ -313,14 +338,14 @@ export function metricas() {
 
 export function ocupacionPorDia(desde: string, dias: number) {
   const db = getDb();
-  const total = (db.prepare('SELECT COUNT(*) c FROM habitaciones WHERE activa = 1').get() as { c: number }).c || 1;
+  const total = (db.prepare('SELECT COALESCE(SUM(unidades),0) c FROM habitaciones WHERE activa = 1').get() as { c: number }).c || 1;
   const out: { fecha: string; ocupadas: number; pct: number }[] = [];
   let f = desde;
   for (let i = 0; i < dias; i++) {
     const c = (
       db
         .prepare(
-          `SELECT COUNT(DISTINCT habitacion_id) c FROM reservas
+          `SELECT COUNT(*) c FROM reservas
            WHERE estado IN ('pendiente','confirmada','checkin','checkout') AND checkin <= ? AND checkout > ?`
         )
         .get(f, f) as { c: number }

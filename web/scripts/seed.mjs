@@ -16,7 +16,7 @@ db.exec(sql);
 
 // CREATE TABLE IF NOT EXISTS no toca las tablas que ya existen: las columnas
 // nuevas hay que agregarlas a mano. Debe coincidir con migrar() en db.ts.
-for (const [tabla, columna, tipo] of [['habitaciones', 'precio_single', 'INTEGER NOT NULL DEFAULT 0']]) {
+for (const [tabla, columna, tipo] of [['habitaciones', 'precio_single', 'INTEGER NOT NULL DEFAULT 0'], ['habitaciones', 'unidades', 'INTEGER NOT NULL DEFAULT 1']]) {
   const cols = db.prepare(`PRAGMA table_info(${tabla})`).all().map((c) => c.name);
   if (!cols.includes(columna)) {
     db.exec(`ALTER TABLE ${tabla} ADD COLUMN ${columna} ${tipo}`);
@@ -241,7 +241,7 @@ if ((db.prepare('SELECT COUNT(*) c FROM atracciones').get()).c === 0) {
 if ((db.prepare('SELECT COUNT(*) c FROM temporadas').get()).c === 0) {
   const t = db.prepare('INSERT INTO temporadas (nombre, desde, hasta, tipo_ajuste, valor, min_noches, color, activa) VALUES (?,?,?,?,?,?,?,1)');
   const y = new Date().getFullYear();
-  t.run('Temporada alta (verano austral)', `${y}-12-15`, `${y + 1}-03-15`, 'porcentaje', 20, 2, '#c96a3f');
+  t.run('Temporada alta (enero a marzo)', `${y + 1}-01-01`, `${y + 1}-03-31`, 'porcentaje', 20, 2, '#c96a3f');
   t.run('Temporada baja (invierno)', `${y}-06-01`, `${y}-08-31`, 'porcentaje', -10, 1, '#2f4b5c');
   console.log('→ temporadas cargadas');
 }

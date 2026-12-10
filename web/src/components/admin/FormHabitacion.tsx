@@ -30,10 +30,7 @@ export default function FormHabitacion({
               <label className="etiqueta" htmlFor="nombre">Nombre *</label>
               <input id="nombre" name="nombre" required defaultValue={h.nombre} className="campo" placeholder="Matrimonial Arrayán" />
             </div>
-            <div>
-              <label className="etiqueta" htmlFor="numero">N.º de habitación</label>
-              <input id="numero" name="numero" type="number" min={0} defaultValue={h.numero ?? 0} className="campo" />
-            </div>
+            <input type="hidden" name="numero" value={h.numero ?? 0} />
             <div>
               <label className="etiqueta" htmlFor="tipo">Tipo</label>
               <select id="tipo" name="tipo" defaultValue={h.tipo || 'Matrimonial'} className="campo">
@@ -59,17 +56,19 @@ export default function FormHabitacion({
           <legend className="px-2 font-display text-lg text-espresso">Capacidad y camas</legend>
           <div className="grid gap-4 sm:grid-cols-3">
             <div>
-              <label className="etiqueta" htmlFor="capacidad">Capacidad (personas)</label>
+              <label className="etiqueta" htmlFor="unidades">¿Cuántas hay de este tipo?</label>
+              <input id="unidades" name="unidades" type="number" min={1} max={50} defaultValue={h.unidades ?? 1} className="campo" required />
+              <p className="mt-1.5 text-[0.72rem] text-cafe/50">Se pueden tomar tantas reservas simultáneas como habitaciones haya.</p>
+            </div>
+            <div>
+              <label className="etiqueta" htmlFor="capacidad">Capacidad (personas por habitación)</label>
               <input id="capacidad" name="capacidad" type="number" min={1} max={10} defaultValue={h.capacidad ?? 2} className="campo" />
             </div>
             <div className="sm:col-span-2">
               <label className="etiqueta" htmlFor="camas">Camas</label>
               <input id="camas" name="camas" defaultValue={h.camas} className="campo" placeholder="1 cama queen" />
             </div>
-            <div>
-              <label className="etiqueta" htmlFor="metros">Metros cuadrados</label>
-              <input id="metros" name="metros" type="number" min={0} defaultValue={h.metros ?? 0} className="campo" />
-            </div>
+            <input type="hidden" name="metros" value={h.metros ?? 0} />
           </div>
           <div className="mt-4">
             <label className="etiqueta" htmlFor="amenities">Comodidades (una por línea)</label>

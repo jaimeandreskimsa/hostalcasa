@@ -42,20 +42,19 @@ export default async function Calendario({ searchParams }: { searchParams: Promi
   const fechas = Array.from({ length: dias }, (_, i) => iso(new Date(anio, mes, i + 1)));
   const hoyISO = hoy();
 
-  // Ocupación por celda
+  // Cada tipo tiene varias habitaciones: la celda cuenta cuántas están tomadas ese día
   const celda = (habId: number, fecha: string) => {
-    const r = reservas.find((x) => x.habitacion_id === habId && x.checkin <= fecha && x.checkout > fecha);
-    if (r) return { tipo: 'reserva' as const, r };
-    const bl = bloqueos.find((x) => x.habitacion_id === habId && x.desde <= fecha && x.hasta > fecha);
-    if (bl) return { tipo: 'bloqueo' as const, bl };
-    return null;
+    const rs = reservas.filter((x) => x.habitacion_id === habId && x.checkin <= fecha && x.checkout > fecha);
+    const bl = bloqueos.filter((x) => x.habitacion_id === habId && x.desde <= fecha && x.hasta > fecha);
+    return { reservas: rs, bloqueos: bl, tomadas: rs.length + bl.length };
   };
 
   const mesAnterior = mes === 0 ? { anio: anio - 1, mes: 11 } : { anio, mes: mes - 1 };
   const mesSiguiente = mes === 11 ? { anio: anio + 1, mes: 0 } : { anio, mes: mes + 1 };
 
-  const ocupadasMes = fechas.reduce((acc, f) => acc + habs.filter((h) => celda(h.id, f)?.tipo === 'reserva').length, 0);
-  const ocupacionMedia = Math.round((ocupadasMes / (habs.filter((h) => h.activa).length * dias)) * 100) || 0;
+  const totalUnidades = habs.filter((h) => h.activa).reduce((a, h) => a + (h.unidades || 1), 0) || 1;
+  const ocupadasMes = fechas.reduce((acc, f) => acc + habs.reduce((s, h) => s + celda(h.id, f).reservas.length, 0), 0);
+  const ocupacionMedia = Math.round((ocupadasMes / (totalUnidades * dias)) * 100) || 0;
 
   return (
     <>
@@ -73,12 +72,10 @@ export default async function Calendario({ searchParams }: { searchParams: Promi
       />
 
       <div className="mb-4 flex flex-wrap items-center gap-4 text-[0.75rem] text-cafe/60">
-        {[['confirmada', 'Confirmada'], ['pendiente', 'Pendiente'], ['checkin', 'En casa'], ['checkout', 'Finalizada'], ['bloqueo', 'Bloqueada']].map(([k, l]) => (
-          <span key={k} className="inline-flex items-center gap-1.5">
-            <span className={`h-3 w-5 rounded ${COLORES[k]}`} />
-            {l}
-          </span>
-        ))}
+        <span className="inline-flex items-center gap-1.5"><span className="h-3 w-5 rounded bg-[#c9b094]" />Quedan habitaciones</span>
+        <span className="inline-flex items-center gap-1.5"><span className="h-3 w-5 rounded bg-[#8a6b4f]" />Tipo completo</span>
+        <span className="inline-flex items-center gap-1.5"><span className={`h-3 w-5 rounded ${COLORES.bloqueo}`} />Bloqueada</span>
+        <span className="text-cafe/45">El número indica cuántas habitaciones de ese tipo están tomadas.</span>
       </div>
 
       <Panel sinPadding>
@@ -112,41 +109,52 @@ export default async function Calendario({ searchParams }: { searchParams: Promi
                   <td className="sticky left-0 z-10 border-b border-r border-cafe/8 bg-white px-4 py-2.5 transition-colors group-hover:bg-crema/50">
                     <Link href={`/admin/habitaciones/${h.id}`} className="block">
                       <span className={`block text-[0.82rem] font-medium ${h.activa ? 'text-espresso' : 'text-cafe/40 line-through'}`}>{h.nombre}</span>
-                      <span className="block text-[0.66rem] text-cafe/45">{h.tipo} · {clp(h.precio_base)}</span>
+                      <span className="block text-[0.66rem] text-cafe/45">{h.unidades || 1} {(h.unidades || 1) === 1 ? 'hab.' : 'habs.'} · {clp(h.precio_base)}</span>
                     </Link>
                   </td>
                   {fechas.map((f) => {
                     const c = celda(h.id, f);
+                    const total = h.unidades || 1;
                     const d = parse(f);
                     const finde = d.getDay() === 0 || d.getDay() === 6;
-                    if (!c) {
+                    const lleno = c.tomadas >= total;
+                    const titulo =
+                      c.tomadas === 0
+                        ? `Libres ${total} de ${total} — ${f}`
+                        : [
+                            `${c.tomadas} de ${total} tomadas — ${f}`,
+                            ...c.reservas.map((r) => `· ${r.nombre} ${r.apellido} (${ESTADOS[r.estado]?.label})`),
+                            ...c.bloqueos.map((b) => `· Bloqueada: ${b.motivo}`),
+                          ].join('\n');
+
+                    if (c.tomadas === 0) {
                       return (
                         <td key={f} className={`border-b border-l border-cafe/6 p-0 ${f === hoyISO ? 'bg-cobre/8' : finde ? 'bg-crema/40' : ''}`}>
-                          <Link
-                            href={`/admin/reservas/nueva`}
-                            title={`Libre — ${f}`}
-                            className="block h-9 w-full transition-colors hover:bg-cobre/20"
-                          />
+                          <Link href="/admin/reservas/nueva" title={titulo} className="block h-9 w-full transition-colors hover:bg-cobre/20" />
                         </td>
                       );
                     }
-                    if (c.tipo === 'bloqueo') {
-                      return (
-                        <td key={f} className="border-b border-l border-cafe/6 p-0">
-                          <span title={`Bloqueada: ${c.bl.motivo}`} className={`block h-9 w-full ${COLORES.bloqueo}`} />
-                        </td>
-                      );
-                    }
-                    const r = c.r;
-                    const inicio = r.checkin === f || f === fechas[0];
+
+                    // Una sola reserva: se entra directo a ella. Varias: se va al listado del día.
+                    const destino =
+                      c.reservas.length === 1 && c.bloqueos.length === 0
+                        ? `/admin/reservas/${c.reservas[0].id}`
+                        : `/admin/reservas?desde=${f}`;
+
                     return (
-                      <td key={f} className="border-b border-cafe/6 p-0">
+                      <td key={f} className="border-b border-l border-cafe/6 p-0">
                         <Link
-                          href={`/admin/reservas/${r.id}`}
-                          title={`${r.nombre} ${r.apellido} · ${ESTADOS[r.estado]?.label} · ${clp(r.total)}`}
-                          className={`flex h-9 items-center overflow-hidden whitespace-nowrap px-1 text-[0.66rem] font-semibold transition-opacity hover:opacity-85 ${COLORES[r.estado] || COLORES.confirmada}`}
+                          href={destino}
+                          title={titulo}
+                          className={`flex h-9 w-full items-center justify-center text-[0.68rem] font-bold transition-opacity hover:opacity-80 ${
+                            c.bloqueos.length && !c.reservas.length
+                              ? COLORES.bloqueo
+                              : lleno
+                                ? 'bg-[#8a6b4f] text-white'
+                                : 'bg-[#c9b094] text-[#3b2318]'
+                          }`}
                         >
-                          {inicio ? `${r.nombre.split(' ')[0]}` : ''}
+                          {c.tomadas}/{total}
                         </Link>
                       </td>
                     );

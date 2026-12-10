@@ -36,6 +36,7 @@ function init(db: Database.Database) {
       descripcion TEXT DEFAULT '',
       descripcion_corta TEXT DEFAULT '',
       capacidad INTEGER NOT NULL DEFAULT 2,
+      unidades INTEGER NOT NULL DEFAULT 1,
       camas TEXT DEFAULT '',
       metros INTEGER DEFAULT 0,
       precio_base INTEGER NOT NULL DEFAULT 0,
@@ -189,6 +190,7 @@ function migrar(db: Database.Database) {
     (db.prepare(`PRAGMA table_info(${tabla})`).all() as { name: string }[]).map((c) => c.name);
   const faltantes: [string, string, string][] = [
     ['habitaciones', 'precio_single', 'INTEGER NOT NULL DEFAULT 0'],
+    ['habitaciones', 'unidades', 'INTEGER NOT NULL DEFAULT 1'],
   ];
   for (const [tabla, col, tipo] of faltantes) {
     if (!columnas(tabla).includes(col)) db.exec(`ALTER TABLE ${tabla} ADD COLUMN ${col} ${tipo}`);
@@ -278,6 +280,13 @@ export const AJUSTES_DEFAULT: Ajustes = {
     'Pan amasado recién salido del horno, mermeladas de calafate y rosa mosqueta, huevos, frutas, quesos, café de grano y té. Servido cada mañana de 8:00 a 10:30.',
   marquesina_items:
     'Desayuno incluido\nBaño privado\nCalefacción central\nWiFi liberado\nA pasos del centro\nCarretera Austral',
+  notificar_activo: '0',
+  notificar_email: '',
+  smtp_host: '',
+  smtp_puerto: '587',
+  smtp_usuario: '',
+  smtp_password: '',
+  smtp_desde: '',
   banner_activo: '0',
   banner_texto: '',
   reservas_activas: '1',

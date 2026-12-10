@@ -102,7 +102,7 @@ export default async function Reservar({
                 </div>
               ) : (
                 <div className="space-y-5">
-                  {resultados.map(({ habitacion: h, cotizacion: c }, i) => {
+                  {resultados.map(({ habitacion: h, cotizacion: c, libres }, i) => {
                     const foto = imgs[h.id]?.[0];
                     return (
                       <article
@@ -121,6 +121,11 @@ export default async function Reservar({
                             <Link href={`/habitaciones/${h.slug}`} className="transition-colors hover:text-canela">{h.nombre}</Link>
                           </h3>
                           <p className="mt-2 text-sm leading-relaxed text-cafe/70">{h.descripcion_corta}</p>
+                          {libres <= 3 && (
+                            <p className="mt-2.5 inline-flex w-fit items-center gap-1.5 rounded-full bg-[#fdf1dc] px-3 py-1 text-[0.74rem] font-semibold text-[#9a6412]">
+                              {libres === 1 ? 'Queda 1 disponible' : `Quedan ${libres} disponibles`}
+                            </p>
+                          )}
                           <div className="mt-4 flex flex-wrap gap-x-5 gap-y-2 text-[0.8rem] text-cafe/65">
                             <span className="inline-flex items-center gap-1.5"><Icono nombre="personas" className="h-4 w-4 text-cobre" />{h.capacidad}</span>
                             <span className="inline-flex items-center gap-1.5"><Icono nombre="cama" className="h-4 w-4 text-cobre" />{h.camas}</span>

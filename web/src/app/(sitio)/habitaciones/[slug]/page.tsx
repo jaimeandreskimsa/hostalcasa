@@ -51,7 +51,6 @@ export default async function DetalleHabitacion({ params }: { params: Promise<{ 
           <div className="mt-7 flex flex-wrap items-center gap-x-7 gap-y-3 text-sm text-arena/80">
             <span className="inline-flex items-center gap-2"><Icono nombre="personas" className="h-4 w-4 text-cobre" />Hasta {hab.capacidad} {hab.capacidad === 1 ? 'persona' : 'personas'}</span>
             <span className="inline-flex items-center gap-2"><Icono nombre="cama" className="h-4 w-4 text-cobre" />{hab.camas}</span>
-            {hab.metros > 0 && <span className="inline-flex items-center gap-2"><Icono nombre="regla" className="h-4 w-4 text-cobre" />{hab.metros} m²</span>}
             <span className="inline-flex items-center gap-2"><Icono nombre="bano" className="h-4 w-4 text-cobre" />Baño privado</span>
           </div>
         </div>

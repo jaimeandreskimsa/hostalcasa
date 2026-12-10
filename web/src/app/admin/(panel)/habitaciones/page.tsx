@@ -52,7 +52,7 @@ export default function AdminHabitaciones() {
                   <div className="flex items-start justify-between gap-3">
                     <div>
                       <h3 className="font-display text-lg leading-tight text-espresso">{h.nombre}</h3>
-                      <p className="mt-0.5 text-[0.75rem] text-cafe/50">N.º {h.numero} · {h.tipo} · {h.capacidad} pax</p>
+                      <p className="mt-0.5 text-[0.75rem] text-cafe/50">{h.tipo} · {h.capacidad} pax · {h.unidades} {h.unidades === 1 ? 'habitación' : 'habitaciones'}</p>
                     </div>
                     <p className="shrink-0 font-display text-lg text-canela">{clp(h.precio_base)}</p>
                   </div>

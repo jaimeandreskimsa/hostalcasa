@@ -85,12 +85,6 @@ export default function TarjetaHabitacion({
             <Icono nombre="cama" className="h-4 w-4 text-cobre" />
             {hab.camas}
           </span>
-          {hab.metros > 0 && (
-            <span className="inline-flex items-center gap-1.5">
-              <Icono nombre="regla" className="h-4 w-4 text-cobre" />
-              {hab.metros} m²
-            </span>
-          )}
         </div>
 
         {extra || (

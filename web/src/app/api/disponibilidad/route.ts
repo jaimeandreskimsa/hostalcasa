@@ -15,7 +15,7 @@ export async function GET(req: Request) {
   }
 
   const imgs = imagenesTodas();
-  const lista = disponibles(checkin, checkout, huespedes).map(({ habitacion, cotizacion }) => ({
+  const lista = disponibles(checkin, checkout, huespedes).map(({ habitacion, cotizacion, libres }) => ({
     id: habitacion.id,
     slug: habitacion.slug,
     nombre: habitacion.nombre,
@@ -25,6 +25,7 @@ export async function GET(req: Request) {
     precio_base: habitacion.precio_base,
     total: cotizacion.total,
     noches: cotizacion.noches,
+    disponibles: libres,
     imagen: imgs[habitacion.id]?.[0]?.url || null,
   }));
 
