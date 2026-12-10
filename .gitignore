@@ -10,3 +10,12 @@ node_modules/
 
 # Videos que se sacaron del sitio para aligerarlo (se pueden volver a poner)
 media-descartados/
+
+# Nunca versionar bases de datos ni respaldos: traen usuarios y datos de huéspedes
+*.db
+*.db-*
+respaldo*
+
+# Material de trabajo con datos de huéspedes o pendiente de procesar
+correos-booking/
+fotos-nuevas/
