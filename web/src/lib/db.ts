@@ -83,6 +83,11 @@ function init(db: Database.Database) {
       origen TEXT DEFAULT 'web',
       notas TEXT DEFAULT '',
       notas_internas TEXT DEFAULT '',
+      abono INTEGER NOT NULL DEFAULT 0,
+      flow_token TEXT,
+      flow_orden TEXT,
+      flow_url TEXT,
+      expira_en TEXT,
       creado_en TEXT NOT NULL DEFAULT (datetime('now')),
       actualizado_en TEXT NOT NULL DEFAULT (datetime('now'))
     );
@@ -193,6 +198,11 @@ function migrar(db: Database.Database) {
     ['habitaciones', 'precio_single', 'INTEGER NOT NULL DEFAULT 0'],
     ['habitaciones', 'unidades', 'INTEGER NOT NULL DEFAULT 1'],
     ['temporadas', 'anual', 'INTEGER DEFAULT 0'],
+    ['reservas', 'abono', 'INTEGER NOT NULL DEFAULT 0'],
+    ['reservas', 'flow_token', 'TEXT'],
+    ['reservas', 'flow_orden', 'TEXT'],
+    ['reservas', 'flow_url', 'TEXT'],
+    ['reservas', 'expira_en', 'TEXT'],
   ];
   for (const [tabla, col, tipo] of faltantes) {
     if (!columnas(tabla).includes(col)) db.exec(`ALTER TABLE ${tabla} ADD COLUMN ${col} ${tipo}`);
@@ -282,6 +292,8 @@ export const AJUSTES_DEFAULT: Ajustes = {
     'Pan amasado recién salido del horno, mermeladas de calafate y rosa mosqueta, huevos, frutas, quesos, café de grano y té. Servido cada mañana de 8:00 a 10:30.',
   marquesina_items:
     'Desayuno incluido\nBaño privado\nCalefacción central\nWiFi liberado\nA pasos del centro\nCarretera Austral',
+  abono_porcentaje: '20',
+  abono_minutos: '30',
   notificar_activo: '0',
   notificar_email: '',
   smtp_host: '',

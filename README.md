@@ -40,6 +40,20 @@ también consumen una unidad.
 3. Tarifa base — o la tarifa de **una sola persona**, si el tipo la tiene y
    se reserva para un huésped.
 
+## Abono en línea (Flow)
+
+Con las llaves de Flow cargadas, toda reserva web exige un abono (20% por
+defecto, editable en *Ajustes*):
+
+1. El huésped llena sus datos; la habitación queda retenida 30 minutos.
+2. Paga el abono en Flow (débito, crédito y los medios que tenga la cuenta).
+3. Flow avisa a `/api/pago/confirmacion`; el sistema le pregunta a Flow el estado
+   real con su firma y, si está pagado, confirma la reserva y envía los correos.
+4. Si no paga a tiempo, o el pago se rechaza, la reserva se anula sola.
+
+Sin llaves (desarrollo local) las reservas quedan como solicitud, sin cobro.
+Las reservas creadas desde el panel nunca piden abono.
+
 ## Panel de administración
 
 | Sección | Qué permite |
@@ -71,6 +85,8 @@ con la base de datos, las fotos subidas desde el panel y los respaldos.
 | `SITIO_URL` | URL pública: sitemap, imagen para compartir y enlaces de los correos |
 | `ADMIN_EMAIL` / `ADMIN_PASS` | Solo se usan al crear el primer usuario |
 | `SMTP_PASSWORD` | Opcional: contraseña del correo (alternativa a guardarla en el panel) |
+| `FLOW_API_KEY` / `FLOW_SECRET_KEY` | Llaves de Flow para cobrar el abono |
+| `FLOW_ENTORNO` | `produccion` o `sandbox` |
 
 Desplegar cambios:
 

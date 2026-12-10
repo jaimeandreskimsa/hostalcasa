@@ -86,6 +86,16 @@ export default async function Ajustes() {
                   <label className="etiqueta" htmlFor="max_anticipacion_dias">Anticipación máxima (días)</label>
                   <input id="max_anticipacion_dias" name="max_anticipacion_dias" type="number" min={1} defaultValue={a.max_anticipacion_dias} className="campo" />
                 </div>
+                <div>
+                  <label className="etiqueta" htmlFor="abono_porcentaje">Abono para confirmar (%)</label>
+                  <input id="abono_porcentaje" name="abono_porcentaje" type="number" min={0} max={100} defaultValue={a.abono_porcentaje} className="campo" />
+                  <p className="mt-1.5 text-[0.72rem] text-cafe/50">Se cobra en línea con Flow al reservar. Con 0 no se cobra abono.</p>
+                </div>
+                <div>
+                  <label className="etiqueta" htmlFor="abono_minutos">Plazo para pagarlo (minutos)</label>
+                  <input id="abono_minutos" name="abono_minutos" type="number" min={5} max={1440} defaultValue={a.abono_minutos} className="campo" />
+                  <p className="mt-1.5 text-[0.72rem] text-cafe/50">Pasado ese tiempo la reserva se anula sola.</p>
+                </div>
                 <div className="sm:col-span-2">
                   <label className="etiqueta" htmlFor="seo_titulo">Título SEO</label>
                   <input id="seo_titulo" name="seo_titulo" defaultValue={a.seo_titulo} className="campo" />

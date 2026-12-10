@@ -74,6 +74,13 @@ export default async function DetalleReserva({ params }: { params: Promise<{ id:
           <p className="text-[0.66rem] font-semibold uppercase tracking-[0.13em] text-cafe/45">Total</p>
           <p className="mt-1.5 font-display text-2xl text-espresso">{clp(r.total)}</p>
           <p className="text-[0.75rem] text-cafe/55">{ESTADOS_PAGO[r.pago_estado]} · saldo {clp(saldo)}</p>
+          {r.abono > 0 && (
+            <p className="mt-1 text-[0.72rem] text-cafe/55">
+              Abono en línea: {clp(r.abono)}
+              {r.flow_orden ? ` · orden Flow ${r.flow_orden}` : ''}
+              {r.estado === 'pendiente' && r.monto_pagado === 0 && r.expira_en ? ' · esperando pago' : ''}
+            </p>
+          )}
         </div>
         <div className="rounded-[1.25rem] border border-cafe/10 bg-white p-5">
           <p className="text-[0.66rem] font-semibold uppercase tracking-[0.13em] text-cafe/45">Contacto</p>
@@ -109,6 +116,9 @@ export default async function DetalleReserva({ params }: { params: Promise<{ id:
                 <option value="debito">Débito</option>
                 <option value="credito">Crédito</option>
                 <option value="otro">Otro</option>
+                    {r.pago_metodo && !['', 'efectivo', 'transferencia', 'debito', 'credito', 'otro'].includes(r.pago_metodo) && (
+                      <option value={r.pago_metodo}>{r.pago_metodo}</option>
+                    )}
               </select>
             </div>
             <button className="btn btn-cobre btn-sm w-full">Guardar pago</button>

@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
 import { disponibles, imagenesTodas } from '@/lib/reservas';
 import { esValida, noches } from '@/lib/fechas';
+import { expirarVencidas } from '@/lib/pagos';
 
 export const dynamic = 'force-dynamic';
 
@@ -14,6 +15,7 @@ export async function GET(req: Request) {
     return NextResponse.json({ ok: false, error: 'Fechas inválidas' }, { status: 400 });
   }
 
+  void expirarVencidas().catch(() => {});
   const imgs = imagenesTodas();
   const lista = disponibles(checkin, checkout, huespedes).map(({ habitacion, cotizacion, libres }) => ({
     id: habitacion.id,

@@ -16,7 +16,7 @@ db.exec(sql);
 
 // CREATE TABLE IF NOT EXISTS no toca las tablas que ya existen: las columnas
 // nuevas hay que agregarlas a mano. Debe coincidir con migrar() en db.ts.
-for (const [tabla, columna, tipo] of [['habitaciones', 'precio_single', 'INTEGER NOT NULL DEFAULT 0'], ['habitaciones', 'unidades', 'INTEGER NOT NULL DEFAULT 1'], ['temporadas', 'anual', 'INTEGER DEFAULT 0']]) {
+for (const [tabla, columna, tipo] of [['habitaciones', 'precio_single', 'INTEGER NOT NULL DEFAULT 0'], ['habitaciones', 'unidades', 'INTEGER NOT NULL DEFAULT 1'], ['temporadas', 'anual', 'INTEGER DEFAULT 0'], ['reservas', 'abono', 'INTEGER NOT NULL DEFAULT 0'], ['reservas', 'flow_token', 'TEXT'], ['reservas', 'flow_orden', 'TEXT'], ['reservas', 'flow_url', 'TEXT'], ['reservas', 'expira_en', 'TEXT']]) {
   const cols = db.prepare(`PRAGMA table_info(${tabla})`).all().map((c) => c.name);
   if (!cols.includes(columna)) {
     db.exec(`ALTER TABLE ${tabla} ADD COLUMN ${columna} ${tipo}`);

@@ -161,6 +161,9 @@ export default function FormReserva({
                     <option value="debito">Débito</option>
                     <option value="credito">Crédito</option>
                     <option value="otro">Otro</option>
+                    {r.pago_metodo && !['', 'efectivo', 'transferencia', 'debito', 'credito', 'otro'].includes(r.pago_metodo) && (
+                      <option value={r.pago_metodo}>{r.pago_metodo}</option>
+                    )}
                   </select>
                 </div>
               </div>
@@ -174,6 +177,9 @@ export default function FormReserva({
                     <option value="airbnb">Airbnb</option>
                     <option value="web">Sitio web</option>
                     <option value="otro">Otro</option>
+                    {r.pago_metodo && !['', 'efectivo', 'transferencia', 'debito', 'credito', 'otro'].includes(r.pago_metodo) && (
+                      <option value={r.pago_metodo}>{r.pago_metodo}</option>
+                    )}
                   </select>
                 </div>
               )}

@@ -1,15 +1,19 @@
 import type { Metadata } from 'next';
 import Cabecera from '@/components/sitio/Cabecera';
 import { getAjustes } from '@/lib/db';
+import { abonoConfig } from '@/lib/pagos';
 
 export const dynamic = 'force-dynamic';
 export const metadata: Metadata = { title: 'Políticas', description: 'Condiciones de reserva, horarios y políticas del Hostal Casa Arrayán.' };
 
 export default function Politicas() {
   const a = getAjustes();
+  const cfg = abonoConfig();
   const bloques: [string, string][] = [
     ['Horarios', `Check-in desde las ${a.checkin_hora}. Check-out hasta las ${a.checkout_hora}. Si llegas fuera de horario, avísanos con anticipación y lo coordinamos.`],
-    ['Reservas y pago', 'La reserva en línea es una solicitud: la confirmamos por WhatsApp o correo. No se cobra nada al reservar; el pago se realiza al momento del check-in, en efectivo, transferencia o tarjeta.'],
+    ['Reservas y pago', cfg.activo
+      ? `La reserva queda confirmada al pagar en línea un abono del ${cfg.porcentaje}% del total, con débito, crédito u otros medios a través de Flow. El saldo se paga al momento del check-in, en efectivo, transferencia o tarjeta. Si el abono no se paga dentro de ${cfg.minutos} minutos, la solicitud se anula sola y la habitación vuelve a quedar disponible.`
+      : 'La reserva en línea es una solicitud: la confirmamos por WhatsApp o correo. No se cobra nada al reservar; el pago se realiza al momento del check-in, en efectivo, transferencia o tarjeta.'],
     ['Cancelaciones', a.politica_cancelacion],
     ['Desayuno', `Incluido en todas las tarifas, servido de ${a.desayuno_horario} en el comedor.`],
     ['Mascotas', 'Consúltanos antes de reservar: evaluamos caso a caso según la disponibilidad y las demás reservas de esos días.'],

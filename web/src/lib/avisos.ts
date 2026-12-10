@@ -18,6 +18,8 @@ export type DatosAviso = {
   total: number;
   notas?: string;
   origen?: string;
+  /** Abono ya pagado en línea, si lo hubo */
+  abono?: number;
 };
 
 /** Lo que escribe el huésped nunca se inserta crudo en el HTML del correo. */
@@ -65,6 +67,7 @@ function cuerpo(r: DatosAviso, a: Record<string, string>) {
     ['Noches', String(r.noches)],
     ['Huéspedes', `${r.adultos} adulto(s)${r.ninos ? ` · ${r.ninos} niño(s)` : ''}`],
     ['Total', clp(r.total)],
+    ...(r.abono ? [['Abono pagado', clp(r.abono)], ['Saldo al check-in', clp(r.total - r.abono)]] : []),
     ['Origen', r.origen || 'web'],
   ];
 
@@ -151,20 +154,22 @@ export async function confirmarAlHuesped(r: DatosAviso): Promise<void> {
     ['Llegada', `${fechaLarga(r.checkin)} · desde ${a.checkin_hora}`],
     ['Salida', `${fechaLarga(r.checkout)} · hasta ${a.checkout_hora}`],
     ['Noches', String(r.noches)],
-    ['Total', `${clp(r.total)} (se paga al check-in)`],
+    ...(r.abono
+      ? [['Total', clp(r.total)], ['Abono pagado', clp(r.abono)], ['Saldo al check-in', clp(r.total - r.abono)]]
+      : [['Total', `${clp(r.total)} (se paga al check-in)`]]),
   ];
   const texto =
-    `Hola ${r.nombre}:\n\nRecibimos tu solicitud de reserva en ${a.sitio_nombre}. Te confirmaremos a la brevedad.\n\n` +
+    `Hola ${r.nombre}:\n\n` + (r.abono ? `Recibimos tu abono y tu reserva en ${a.sitio_nombre} quedó confirmada.` : `Recibimos tu solicitud de reserva en ${a.sitio_nombre}. Te confirmaremos a la brevedad.`) + `\n\n` +
     `Código: ${r.codigo}\n` + filas.map(([k, v]) => `${k}: ${v}`).join('\n') +
     `\n\nPuedes ver tu reserva en: ${enlace}\n\n${a.contacto_direccion}\n${a.contacto_telefono}`;
   const html = `<div style="font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:#f6efe6;padding:28px">
   <div style="max-width:520px;margin:0 auto;background:#fff;border-radius:18px;overflow:hidden;border:1px solid #e6dbcd">
     <div style="background:#442115;padding:22px 24px">
-      <p style="margin:0;color:#d3a37c;font-size:11px;letter-spacing:.16em;text-transform:uppercase">Solicitud recibida</p>
+      <p style="margin:0;color:#d3a37c;font-size:11px;letter-spacing:.16em;text-transform:uppercase">${r.abono ? 'Reserva confirmada' : 'Solicitud recibida'}</p>
       <p style="margin:6px 0 0;color:#fff;font-size:20px;font-weight:700">${esc(a.sitio_nombre)}</p>
     </div>
     <div style="padding:22px 24px">
-      <p style="margin:0 0 14px;color:#4a2c1d;font-size:15px;line-height:1.55">Hola ${esc(r.nombre)}, recibimos tu solicitud de reserva. Te confirmaremos a la brevedad por correo o WhatsApp.</p>
+      <p style="margin:0 0 14px;color:#4a2c1d;font-size:15px;line-height:1.55">Hola ${esc(r.nombre)}, ${r.abono ? 'recibimos tu abono y tu reserva quedó confirmada. ¡Te esperamos!' : 'recibimos tu solicitud de reserva. Te confirmaremos a la brevedad por correo o WhatsApp.'}</p>
       <p style="margin:0 0 16px;padding:12px 16px;background:#f6efe6;border-radius:12px;color:#2b1a12;font-size:14px">Tu código: <strong style="font-size:17px;letter-spacing:.04em">${esc(r.codigo)}</strong></p>
       <table style="border-collapse:collapse;width:100%">${filas
         .map(([k, v]) => `<tr><td style="padding:6px 14px 6px 0;color:#8a7768;font-size:13px;white-space:nowrap">${esc(k)}</td><td style="padding:6px 0;color:#2b1a12;font-size:14px;font-weight:600">${esc(v)}</td></tr>`)
@@ -179,7 +184,7 @@ export async function confirmarAlHuesped(r: DatosAviso): Promise<void> {
       from: a.smtp_desde || `"${a.sitio_nombre}" <${a.smtp_usuario}>`,
       to: r.email,
       replyTo: a.contacto_email || undefined,
-      subject: `Recibimos tu reserva ${r.codigo} · ${a.sitio_nombre}`,
+      subject: `${r.abono ? 'Reserva confirmada' : 'Recibimos tu reserva'} ${r.codigo} · ${a.sitio_nombre}`,
       text: texto,
       html,
     });

@@ -8,6 +8,7 @@ import { disponibles, habitaciones, imagenesTodas, habitacionPorSlug } from '@/l
 import { esValida, noches, fechaLarga, hoy, sumarDias } from '@/lib/fechas';
 import { clp } from '@/lib/formato';
 import { getAjustes } from '@/lib/db';
+import { abonoConfig } from '@/lib/pagos';
 
 export const dynamic = 'force-dynamic';
 export const metadata: Metadata = { title: 'Reservar', description: 'Consulta disponibilidad y reserva tu habitación en Hostal Casa Arrayán, Coyhaique.' };
@@ -40,7 +41,11 @@ export default async function Reservar({
           <h1 className="mt-5 max-w-3xl font-display text-[clamp(2.2rem,5.5vw,3.8rem)] font-light leading-[1.02] text-crema">
             Elige tus fechas y <em className="texto-degradado-claro not-italic">quédate con nosotros</em>
           </h1>
-          <p className="mt-5 max-w-lg text-[0.95rem] leading-relaxed text-arena/70">{a.reserva_mensaje}</p>
+          <p className="mt-5 max-w-lg text-[0.95rem] leading-relaxed text-arena/70">
+            {abonoConfig().activo
+              ? `Reserva en línea y queda confirmada al instante con un abono del ${abonoConfig().porcentaje}%. El resto lo pagas al llegar.`
+              : a.reserva_mensaje}
+          </p>
 
           <div className="mt-10">
             <Buscador inicial={{ checkin: checkin || sumarDias(hoy(), 1), checkout: checkout || sumarDias(hoy(), 3), huespedes }} />

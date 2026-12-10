@@ -8,12 +8,15 @@ export default function FormularioReserva({
   checkout,
   huespedes,
   capacidad,
+  abono,
 }: {
   habitacion: string;
   checkin: string;
   checkout: string;
   huespedes: number;
   capacidad: number;
+  /** Texto del monto a pagar ahora (ej. "$26.000"); vacío si no se cobra abono */
+  abono?: string;
 }) {
   const router = useRouter();
   const [enviando, setEnviando] = useState(false);
@@ -35,6 +38,11 @@ export default function FormularioReserva({
       if (!j.ok) {
         setError(j.error || 'No pudimos registrar la reserva.');
         setEnviando(false);
+        return;
+      }
+      // Con abono, la reserva se termina de confirmar en la pasarela de pago
+      if (j.pagoUrl) {
+        window.location.href = j.pagoUrl;
         return;
       }
       router.push(`/reserva/${j.codigo}`);
@@ -63,8 +71,8 @@ export default function FormularioReserva({
 
       <div className="grid gap-4 sm:grid-cols-2">
         <div>
-          <label className="etiqueta" htmlFor="email">Correo</label>
-          <input id="email" name="email" type="email" className="campo" placeholder="maria@correo.cl" />
+          <label className="etiqueta" htmlFor="email">Correo{abono ? ' *' : ''}</label>
+          <input id="email" name="email" type="email" required={!!abono} className="campo" placeholder="maria@correo.cl" />
         </div>
         <div>
           <label className="etiqueta" htmlFor="telefono">Teléfono / WhatsApp</label>
@@ -113,15 +121,19 @@ export default function FormularioReserva({
         {enviando ? (
           <>
             <span className="h-4 w-4 animate-spin rounded-full border-2 border-white/40 border-t-white" />
-            Registrando…
+            {abono ? 'Abriendo el pago…' : 'Registrando…'}
           </>
+        ) : abono ? (
+          `Pagar abono de ${abono} y confirmar`
         ) : (
           'Confirmar solicitud de reserva'
         )}
       </button>
 
       <p className="text-center text-[0.76rem] leading-relaxed text-cafe/55">
-        No se cobra nada ahora. El pago se realiza al momento del check-in.
+        {abono
+          ? 'Pago seguro con Flow (débito, crédito y otros medios). El saldo se paga al momento del check-in.'
+          : 'No se cobra nada ahora. El pago se realiza al momento del check-in.'}
       </p>
     </form>
   );

@@ -2,8 +2,9 @@ import { NextResponse } from 'next/server';
 import { crearReserva, habitacionPorSlug, reservaPorCodigo, temporadaDe } from '@/lib/reservas';
 import { esValida, hoy, noches, sumarDias } from '@/lib/fechas';
 import { permitir, ipDe } from '@/lib/limite';
-import { getAjustes } from '@/lib/db';
+import { getAjustes, getDb } from '@/lib/db';
 import { avisarNuevaReserva, confirmarAlHuesped } from '@/lib/avisos';
+import { abonoConfig, iniciarAbono } from '@/lib/pagos';
 
 export const dynamic = 'force-dynamic';
 
@@ -26,7 +27,7 @@ export async function POST(req: Request) {
   if (datos.web) return NextResponse.json({ ok: true, codigo: 'CA-000000', id: 0 });
 
   // Máximo 6 solicitudes por hora desde una misma conexión
-  const limite = permitir(`reservar:${ipDe(req.headers)}`, 6, 60 * 60 * 1000);
+  const limite = permitir(`reservar:${ipDe(req.headers)}`, 10, 60 * 60 * 1000);
   if (!limite.ok) return error('Recibimos varias solicitudes seguidas. Escríbenos por WhatsApp y te ayudamos.', 429);
 
   const hab = habitacionPorSlug(String(datos.habitacion || ''));
@@ -54,6 +55,8 @@ export async function POST(req: Request) {
   const email = String(datos.email || '').trim();
   const telefono = String(datos.telefono || '').trim();
   if (!nombre) return error('Falta tu nombre');
+  const abono = abonoConfig();
+  if (abono.activo && !email) return error('Necesitamos tu correo para el comprobante del abono.');
   if (!email && !telefono) return error('Deja un correo o teléfono de contacto');
   if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return error('El correo no parece válido.');
   if (nombre.length > 80 || email.length > 120 || telefono.length > 40 || String(datos.notas || '').length > 1500)
@@ -77,8 +80,18 @@ export async function POST(req: Request) {
 
   if (!res.ok) return NextResponse.json(res, { status: 409 });
 
-  // Se leen los datos ya guardados para que el aviso lleve el total real.
-  // No debe retrasar ni romper la respuesta al huésped.
+  // Con abono en línea: se retiene la habitación y se manda al huésped a pagar.
+  // Los correos salen recién cuando Flow confirma el pago.
+  if (abono.activo) {
+    const pago = await iniciarAbono(res.id);
+    if (!pago.ok) {
+      getDb().prepare("DELETE FROM reservas WHERE id = ? AND pago_estado = 'pendiente'").run(res.id);
+      return error(pago.error, 502);
+    }
+    return NextResponse.json({ ok: true, codigo: res.codigo, id: res.id, pagoUrl: pago.url });
+  }
+
+  // Sin abono (Flow no configurado): la solicitud queda pendiente y se avisa de inmediato
   const guardada = reservaPorCodigo(res.codigo);
   if (guardada) {
     const aviso = {

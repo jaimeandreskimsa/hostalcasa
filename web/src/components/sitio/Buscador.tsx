@@ -103,7 +103,7 @@ export default function Buscador({
 
       {noches > 0 && (
         <p className="col-span-full px-4 pb-1 text-xs text-cafe/60 lg:col-span-4">
-          {noches} {noches === 1 ? 'noche' : 'noches'} · desayuno y baño privado incluidos · el pago se realiza al check-in
+          {noches} {noches === 1 ? 'noche' : 'noches'} · desayuno y baño privado incluidos
         </p>
       )}
     </form>

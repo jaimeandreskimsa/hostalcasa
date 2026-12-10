@@ -49,6 +49,11 @@ export type Reserva = {
   origen: string;
   notas: string;
   notas_internas: string;
+  abono: number;
+  flow_token: string | null;
+  flow_orden: string | null;
+  flow_url: string | null;
+  expira_en: string | null;
   creado_en: string;
   actualizado_en: string;
 };
@@ -182,9 +187,10 @@ export function ocupacionEntre(checkin: string, checkout: string, excluirReserva
       `SELECT habitacion_id, COUNT(*) n FROM reservas
        WHERE habitacion_id IS NOT NULL AND estado IN (${marcadores})
          AND checkin < ? AND checkout > ? ${excluirReserva ? 'AND id <> ?' : ''}
+         AND NOT (estado = 'pendiente' AND pago_estado = 'pendiente' AND expira_en IS NOT NULL AND expira_en < ?)
        GROUP BY habitacion_id`
     )
-    .all(...ESTADOS_OCUPAN, checkout, checkin, ...(excluirReserva ? [excluirReserva] : [])) as
+    .all(...ESTADOS_OCUPAN, checkout, checkin, ...(excluirReserva ? [excluirReserva] : []), new Date().toISOString()) as
     { habitacion_id: number; n: number }[];
   const bloqueos = db
     .prepare('SELECT habitacion_id, COUNT(*) n FROM bloqueos WHERE desde < ? AND hasta > ? GROUP BY habitacion_id')

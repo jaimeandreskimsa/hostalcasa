@@ -8,6 +8,7 @@ import { habitacionPorSlug, imagenesDe, cotizar, estaDisponible } from '@/lib/re
 import { esValida, noches, fechaLarga } from '@/lib/fechas';
 import { clp } from '@/lib/formato';
 import { getAjustes } from '@/lib/db';
+import { abonoConfig, calcularAbono } from '@/lib/pagos';
 
 export const dynamic = 'force-dynamic';
 export const metadata: Metadata = { title: 'Completar reserva' };
@@ -35,6 +36,8 @@ export default async function CompletarReserva({
   const cot = cotizar(hab, checkin, checkout, huespedes);
   const fotos = imagenesDe(hab.id);
   const a = getAjustes();
+  const cfg = abonoConfig();
+  const abono = cfg.activo ? Math.min(cot.total, calcularAbono(cot.total, cfg.porcentaje)) : 0;
 
   return (
     <section className="bg-nieve pb-24 pt-32 lg:pt-40">
@@ -50,7 +53,11 @@ export default async function CompletarReserva({
             <h1 className="mt-5 font-display text-[clamp(2rem,4.5vw,3rem)] font-light leading-tight text-espresso">
               Tus datos para <em className="texto-degradado not-italic">la llegada</em>
             </h1>
-            <p className="mt-4 max-w-lg text-sm leading-relaxed text-cafe/70">{a.reserva_mensaje}</p>
+            <p className="mt-4 max-w-lg text-sm leading-relaxed text-cafe/70">
+              {abono
+                ? `Para dejar tu reserva confirmada se paga ahora un abono del ${cfg.porcentaje}% (${clp(abono)}). El resto lo pagas al llegar. Guardamos tu habitación por ${cfg.minutos} minutos mientras completas el pago.`
+                : a.reserva_mensaje}
+            </p>
 
             {!libre ? (
               <div className="mt-10 rounded-2xl border border-[#e6b8ab] bg-[#fae5e0] p-6">
@@ -62,7 +69,7 @@ export default async function CompletarReserva({
               </div>
             ) : (
               <div className="mt-10">
-                <FormularioReserva habitacion={hab.slug} checkin={checkin} checkout={checkout} huespedes={huespedes} capacidad={hab.capacidad} />
+                <FormularioReserva habitacion={hab.slug} checkin={checkin} checkout={checkout} huespedes={huespedes} capacidad={hab.capacidad} abono={abono ? clp(abono) : ''} />
               </div>
             )}
           </div>
@@ -114,6 +121,19 @@ export default async function CompletarReserva({
                   </div>
                   <p className="font-display text-3xl leading-none text-espresso">{clp(cot.total)}</p>
                 </div>
+
+                {abono > 0 && (
+                  <dl className="space-y-2 rounded-xl border border-cobre/30 bg-[#fdf6ee] p-4 text-sm">
+                    <div className="flex items-center justify-between">
+                      <dt className="font-semibold text-espresso">Pagas ahora (abono {cfg.porcentaje}%)</dt>
+                      <dd className="font-display text-xl text-espresso">{clp(abono)}</dd>
+                    </div>
+                    <div className="flex items-center justify-between text-cafe/70">
+                      <dt>Saldo al check-in</dt>
+                      <dd className="tabular-nums">{clp(cot.total - abono)}</dd>
+                    </div>
+                  </dl>
+                )}
 
                 <ul className="space-y-2 rounded-xl bg-crema p-4 text-[0.8rem] text-cafe/75">
                   <li className="flex items-center gap-2"><Icono nombre="desayuno" className="h-4 w-4 text-cobre" />Desayuno buffet incluido</li>

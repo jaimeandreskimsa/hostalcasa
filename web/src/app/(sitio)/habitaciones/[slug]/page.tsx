@@ -8,6 +8,7 @@ import Icono from '@/components/ui/Icono';
 import { Kicker } from '@/components/ui/Titulo';
 import { habitacionPorSlug, imagenesDe, habitaciones, imagenesTodas, temporadasDe } from '@/lib/reservas';
 import { getAjustes } from '@/lib/db';
+import { abonoConfig } from '@/lib/pagos';
 import { clp } from '@/lib/formato';
 import { fechaLarga, fechaSinAnio } from '@/lib/fechas';
 import TarjetaHabitacion from '@/components/sitio/TarjetaHabitacion';
@@ -120,7 +121,7 @@ export default async function DetalleHabitacion({ params }: { params: Promise<{ 
                 <ul className="mt-6 space-y-2.5 border-t border-cafe/10 pt-6 text-[0.84rem] text-cafe/70">
                   <li className="flex justify-between"><span>Check-in</span><span className="font-semibold text-espresso">desde {a.checkin_hora}</span></li>
                   <li className="flex justify-between"><span>Check-out</span><span className="font-semibold text-espresso">hasta {a.checkout_hora}</span></li>
-                  <li className="flex justify-between"><span>Pago</span><span className="font-semibold text-espresso">al check-in</span></li>
+                  <li className="flex justify-between"><span>Pago</span><span className="font-semibold text-espresso">{abonoConfig().activo ? `abono ${abonoConfig().porcentaje}% al reservar` : 'al check-in'}</span></li>
                 </ul>
                 {temporadas.length > 0 && (
                   <div className="mt-6 border-t border-cafe/10 pt-6">
