@@ -14,7 +14,9 @@ media-descartados/
 # Nunca versionar bases de datos ni respaldos: traen usuarios y datos de huéspedes
 *.db
 *.db-*
-respaldo*
+# Con la barra inicial solo aplica a la raíz: sin ella también dejaba fuera
+# el código de respaldos (web/src/lib/respaldos.ts) al desplegar.
+/respaldo*
 
 # Material de trabajo con datos de huéspedes o pendiente de procesar
 correos-booking/
