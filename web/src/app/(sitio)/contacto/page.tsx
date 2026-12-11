@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import Cabecera from '@/components/sitio/Cabecera';
 import FormularioContacto from '@/components/sitio/FormularioContacto';
+import Mapa from '@/components/sitio/Mapa';
 import Icono from '@/components/ui/Icono';
 import { Kicker, TituloSeccion } from '@/components/ui/Titulo';
 import { getAjustes } from '@/lib/db';
@@ -62,12 +63,7 @@ export default function Contacto() {
             </ul>
 
             <div className="mt-10 overflow-hidden rounded-[1.75rem] border border-cafe/10 shadow-[var(--sombra-suave)]">
-              <iframe
-                title="Mapa"
-                src={`https://www.openstreetmap.org/export/embed.html?bbox=${Number(a.mapa_lng) - 0.006}%2C${Number(a.mapa_lat) - 0.004}%2C${Number(a.mapa_lng) + 0.006}%2C${Number(a.mapa_lat) + 0.004}&layer=mapnik&marker=${a.mapa_lat}%2C${a.mapa_lng}`}
-                className="h-72 w-full"
-                loading="lazy"
-              />
+              <Mapa lat={a.mapa_lat} lng={a.mapa_lng} direccion={a.contacto_direccion} className="h-80" />
             </div>
           </div>
 

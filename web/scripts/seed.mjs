@@ -65,8 +65,8 @@ const ajustes = {
   instagram: 'https://www.instagram.com/casa_arrayan_coyhaique/',
   instagram_usuario: '@casa_arrayan_coyhaique',
   facebook: 'https://www.facebook.com/p/Hostal-Casa-Arrayán-Coyhaique-100029397195072/',
-  mapa_lat: '-45.5752',
-  mapa_lng: '-72.0662',
+  mapa_lat: '-45.5780177',
+  mapa_lng: '-72.0673443',
   checkin_hora: '14:00',
   checkout_hora: '11:00',
   moneda: 'CLP',
@@ -94,14 +94,14 @@ for (const [k, v] of Object.entries(ajustes)) upAjuste.run(k, v);
 
 /* ---------------------------- Habitaciones ---------------------------- */
 const AMEN = [
-  'Baño privado', 'Agua caliente 24 h', 'Ropa de cama y toallas', 'Calefacción central',
+  'Baño privado', 'Agua caliente 24 h', 'Ropa de cama y toallas', 'Calefacción',
   'WiFi liberado', 'TV pantalla plana', 'Clóset', 'Desayuno incluido',
 ];
 
 const defs = [
   { n: 1,  nombre: 'Individual Cordillera',  tipo: 'Individual',  cap: 1, camas: '1 cama de plaza y media', precio: 55000, m2: 12,
     corta: 'Compacta y luminosa, pensada para quien viaja solo por la Patagonia.',
-    desc: 'Una habitación acogedora con cama de plaza y media, escritorio, clóset y baño privado. Ventana con vista a la calle y calefacción central para las mañanas frías de Coyhaique.' },
+    desc: 'Una habitación acogedora con cama de plaza y media, escritorio, clóset y baño privado. Ventana con vista a la calle y calefacción autónoma para las mañanas frías de Coyhaique.' },
   { n: 2,  nombre: 'Matrimonial Arrayán',    tipo: 'Matrimonial', cap: 2, camas: '1 cama queen', precio: 65000, single: 55000, m2: 18,
     corta: 'Cama queen, madera tibia y luz de la tarde entrando por la ventana.',
     desc: 'Habitación matrimonial con cama queen, ropa de cama de algodón, clóset amplio y baño privado con ducha. Espacio tranquilo, ideal para descansar después de la ruta.' },
@@ -205,7 +205,7 @@ if ((db.prepare('SELECT COUNT(*) c FROM medios').get()).c === 0) {
 /* ------------------------------- Servicios ------------------------------- */
 const servicios = [
   ['desayuno', 'Desayuno buffet casero', 'Pan amasado del día, mermeladas caseras, huevos, fiambres, fruta y café de grano. Incluido en toda tarifa.'],
-  ['leña', 'Calefacción central', 'Toda la casa temperada, también las habitaciones. Llegas de la ruta y entras en calor de inmediato.'],
+  ['leña', 'Calefacción', 'Toda la casa temperada, también las habitaciones. Llegas de la ruta y entras en calor de inmediato.'],
   ['bano', 'Baño privado en cada pieza', 'Todas las habitaciones tienen baño propio con ducha y agua caliente las 24 horas.'],
   ['wifi', 'WiFi liberado', 'Conexión en toda la casa, también en las habitaciones. Escritorio disponible si necesitas trabajar.'],
   ['auto', 'Estacionamiento', 'Espacio propio dentro del terreno para dejar el auto o la camioneta con tranquilidad.'],

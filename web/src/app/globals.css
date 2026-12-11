@@ -454,3 +454,40 @@ select.campo { appearance: none; background-image: linear-gradient(45deg, transp
 ::view-transition-new(root) { animation: entrarVista 0.45s var(--ease-suave) both; }
 @keyframes salirVista { to { opacity: 0; } }
 @keyframes entrarVista { from { opacity: 0; transform: translateY(10px); } }
+
+/* ───── Mapa ───── */
+.mapa-pin {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  cursor: default;
+  filter: drop-shadow(0 6px 10px rgb(28 17 12 / 0.28));
+}
+.mapa-pin-nombre {
+  padding: 5px 12px;
+  border-radius: 999px;
+  background: var(--color-cafe);
+  color: #fff;
+  font-size: 0.78rem;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+  white-space: nowrap;
+}
+.mapa .maplibregl-ctrl-group {
+  border-radius: 12px;
+  overflow: hidden;
+  box-shadow: 0 4px 14px rgb(28 17 12 / 0.16);
+}
+.mapa .maplibregl-ctrl-attrib {
+  font-size: 10px;
+  color: var(--color-cafe);
+}
+.mapa .maplibregl-cooperative-gesture-screen {
+  font-family: inherit;
+  font-size: 0.95rem;
+  background: rgb(28 17 12 / 0.55);
+}
+.mapa .maplibregl-map {
+  font-family: inherit;
+}

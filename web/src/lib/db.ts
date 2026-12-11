@@ -276,8 +276,8 @@ export const AJUSTES_DEFAULT: Ajustes = {
   instagram: 'https://www.instagram.com/casa_arrayan_coyhaique/',
   instagram_usuario: '@casa_arrayan_coyhaique',
   facebook: '',
-  mapa_lat: '-45.5712',
-  mapa_lng: '-72.0685',
+  mapa_lat: '-45.5780177',
+  mapa_lng: '-72.0673443',
   checkin_hora: '14:00',
   checkout_hora: '11:00',
   moneda: 'CLP',
@@ -291,7 +291,7 @@ export const AJUSTES_DEFAULT: Ajustes = {
   desayuno_texto:
     'Pan amasado recién salido del horno, mermeladas de calafate y rosa mosqueta, huevos, frutas, quesos, café de grano y té. Servido cada mañana de 8:00 a 10:30.',
   marquesina_items:
-    'Desayuno incluido\nBaño privado\nCalefacción central\nWiFi liberado\nA pasos del centro\nCarretera Austral',
+    'Desayuno incluido\nBaño privado\nCalefacción autónoma\nWiFi liberado\nA pasos del centro\nCarretera Austral',
   abono_porcentaje: '20',
   abono_minutos: '30',
   notificar_activo: '0',

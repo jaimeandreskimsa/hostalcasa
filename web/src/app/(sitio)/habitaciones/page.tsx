@@ -26,7 +26,7 @@ export default function Habitaciones() {
         kicker="Dónde dormir"
         titulo="Habitaciones con"
         destacado="baño privado"
-        bajada={`${habs.reduce((a, h) => a + (h.unidades || 1), 0)} habitaciones, todas con desayuno incluido, calefacción central y agua caliente las 24 horas.`}
+        bajada={`${habs.reduce((a, h) => a + (h.unidades || 1), 0)} habitaciones, todas con desayuno incluido, calefacción autónoma y agua caliente las 24 horas.`}
         imagen={portada?.url}
         thumb={portada?.thumb}
       />

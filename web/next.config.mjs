@@ -33,6 +33,11 @@ const nextConfig = {
         source: '/:archivo(logo-.*\\.png|logo-.*\\.webp|og\\.jpg)',
         headers: [{ key: 'Cache-Control', value: 'public, max-age=604800, stale-while-revalidate=2592000' }],
       },
+      {
+        // Librería y estilo del mapa
+        source: '/vendor/:path*',
+        headers: [{ key: 'Cache-Control', value: 'public, max-age=604800, stale-while-revalidate=2592000' }],
+      },
       // El panel nunca debe quedar en cachés intermedios ni indexarse
       { source: '/admin/:path*', headers: [{ key: 'X-Robots-Tag', value: 'noindex, nofollow' }, { key: 'Cache-Control', value: 'no-store' }] },
     ];

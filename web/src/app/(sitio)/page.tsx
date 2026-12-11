@@ -5,6 +5,7 @@ import Marquesina from '@/components/sitio/Marquesina';
 import TarjetaHabitacion from '@/components/sitio/TarjetaHabitacion';
 import Galeria from '@/components/sitio/Galeria';
 import Foto from '@/components/ui/Foto';
+import Mapa from '@/components/sitio/Mapa';
 import Icono from '@/components/ui/Icono';
 import { Kicker, TituloSeccion } from '@/components/ui/Titulo';
 import { getAjustes } from '@/lib/db';
@@ -324,12 +325,7 @@ export default function Inicio() {
           </div>
 
           <div data-reveal="der" className="overflow-hidden rounded-[2rem] border border-white/10 shadow-[var(--sombra-alta)]">
-            <iframe
-              title="Mapa Hostal Casa Arrayán"
-              src={`https://www.openstreetmap.org/export/embed.html?bbox=${Number(a.mapa_lng) - 0.008}%2C${Number(a.mapa_lat) - 0.005}%2C${Number(a.mapa_lng) + 0.008}%2C${Number(a.mapa_lat) + 0.005}&layer=mapnik&marker=${a.mapa_lat}%2C${a.mapa_lng}`}
-              className="h-[420px] w-full grayscale-[.35] contrast-[1.05]"
-              loading="lazy"
-            />
+            <Mapa lat={a.mapa_lat} lng={a.mapa_lng} direccion={a.contacto_direccion} className="h-full min-h-[420px]" />
           </div>
         </div>
       </section>

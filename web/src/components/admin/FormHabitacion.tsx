@@ -16,7 +16,7 @@ export default function FormHabitacion({
 }) {
   const [estado, enviar] = useActionState(accion, {});
   const h = hab || {};
-  const amenities: string[] = h.amenities ? JSON.parse(h.amenities) : ['Baño privado', 'Agua caliente 24 h', 'Ropa de cama y toallas', 'Calefacción central', 'WiFi liberado', 'Desayuno incluido'];
+  const amenities: string[] = h.amenities ? JSON.parse(h.amenities) : ['Baño privado', 'Agua caliente 24 h', 'Ropa de cama y toallas', 'Calefacción', 'WiFi liberado', 'Desayuno incluido'];
 
   return (
     <form action={enviar} className="grid gap-6 lg:grid-cols-[1.5fr_1fr]">

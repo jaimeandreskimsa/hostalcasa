@@ -16,7 +16,7 @@ export const metadata: Metadata = {
   metadataBase: new URL(process.env.SITIO_URL || 'https://hostalcasaarrayan.cl'),
   title: 'Hostal Casa Arrayán · Coyhaique, Patagonia',
   description:
-    'El calor del sur en Coyhaique. Habitaciones con baño privado, desayuno incluido y calefacción central, a pasos del centro y de la Carretera Austral.',
+    'El calor del sur en Coyhaique. Habitaciones con baño privado, desayuno incluido y calefacción autónoma, a pasos del centro y de la Carretera Austral.',
   keywords: ['hostal Coyhaique', 'alojamiento Patagonia', 'Casa Arrayán', 'Aysén', 'Carretera Austral', 'hospedaje Coyhaique'],
   openGraph: {
     type: 'website',
