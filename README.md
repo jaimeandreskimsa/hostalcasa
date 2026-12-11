@@ -3,7 +3,10 @@
 Sitio público y panel de administración del Hostal Casa Arrayán
 (Almirante Simpson 717, Coyhaique, Aysén).
 
-**En producción:** <https://web-production-495e28.up.railway.app> · panel en `/admin`
+**En producción:** <https://www.hostalcasaarrayan.cl> · panel en `/admin`
+
+El dominio sin `www` sigue en el hosting de cPanel (ahí vive el correo) y redirige a `www`,
+que apunta a Railway por CNAME. La dirección de Railway (<https://web-production-495e28.up.railway.app>) sigue activa.
 
 ```
 Hostal Casa Arrayan/

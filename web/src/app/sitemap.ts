@@ -4,7 +4,7 @@ import { habitaciones } from '@/lib/reservas';
 export const dynamic = 'force-dynamic';
 
 export default function sitemap(): MetadataRoute.Sitemap {
-  const base = process.env.SITIO_URL || 'https://hostalcasaarrayan.cl';
+  const base = process.env.SITIO_URL || 'https://www.hostalcasaarrayan.cl';
   const fijas = ['', '/habitaciones', '/la-casa', '/galeria', '/patagonia', '/contacto', '/reservar', '/politicas'];
   return [
     ...fijas.map((r) => ({ url: `${base}${r}`, lastModified: new Date(), changeFrequency: 'weekly' as const, priority: r === '' ? 1 : 0.8 })),
